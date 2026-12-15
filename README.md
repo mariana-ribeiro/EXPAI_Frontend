@@ -40,6 +40,14 @@ python -m http.server 5500 --bind 127.0.0.1
 
 Depois abrir http://localhost:5500/src/. Com o Live Server do VS Code, o endereço é o mesmo.
 
+Se abrir a pasta pai `EXPAI` no VS Code, o endereço será
+`http://127.0.0.1:5500/EXPAI_Frontend/src/`. Nesse caso, manter a configuração
+`liveServer.settings.ignoreFiles` em `EXPAI/.vscode/settings.json`, que exclui
+`EXPAI_API` da vigilância. A API grava uploads e estados dos jobs em `storage/`;
+sem essa exclusão, o Live Server pode recarregar a página durante o processamento
+e perder a mesh ativa. Depois de alterar a configuração, parar e voltar a iniciar
+o Live Server.
+
 Neste modo, o `env.json`/`.env` é servido ao browser e **a chave fica visível** para quem abrir o site. Serve para desenvolvimento; para publicar, usar o Docker.
 
 ## Docker
