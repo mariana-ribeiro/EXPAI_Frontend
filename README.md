@@ -1,104 +1,116 @@
 # Retopo Tool — Frontend
 
-Interface web para simplificar malhas 3D com a API EXPAI. O utilizador envia um `.obj` e a aplicação mostra:
+Web interface for simplifying 3D meshes with the EXPAI API. Upload an `.obj` file to inspect:
 
-- **GNN** — heatmap com a importância de cada vértice;
-- **RL** — malha simplificada por um agente de Reinforcement Learning, convertida em quads;
-- **Snapshots** — estados intermédios do RL, com quads e imagem a pedido;
-- **DSS** — auditoria da qualidade topológica da malha original, da final e de cada snapshot.
+- **GNN** — a vertex importance heatmap;
+- **RL** — a mesh simplified by a reinforcement learning agent and converted to quads;
+- **Snapshots** — intermediate RL states, with quad meshes and renders generated on demand;
+- **DSS** — topology quality audits of the original mesh, final mesh, and individual snapshots.
 
-É JavaScript simples, sem build: HTML, CSS e Three.js (r128) carregado por CDN.
+The interface is English-only, using American English (`en-US`) and technical terminology for 3D workflows. Numeric grouping uses the US locale regardless of browser language.
 
-## Requisitos
+The frontend uses plain JavaScript with no build step: HTML, CSS, and Three.js (r128) loaded from a CDN.
 
-- A API EXPAI a correr (por exemplo em `http://localhost:8001`), com a origem do frontend em `CORS_ALLOWED_ORIGINS`.
-- Uma chave de API válida.
-- Um servidor HTTP estático (Live Server do VS Code, `python -m http.server`, nginx...). Abrir o `index.html` diretamente do disco não funciona.
+## Requirements
 
-## Configuração
+- A running EXPAI API (for example, at `http://localhost:8001`), with the frontend origin listed in `CORS_ALLOWED_ORIGINS`.
+- A valid API key.
+- A static HTTP server (VS Code Live Server, `python -m http.server`, nginx, etc.). Opening `index.html` directly from disk does not work.
 
-O frontend lê `API_URL` e `API_KEY` de `env.json` ou de `.env`, na raiz do projeto (ao lado de `src/`). Os dois ficheiros estão no `.gitignore`.
+## Configuration
+
+The frontend reads `API_URL` and `API_KEY` from `env.json` or `.env` in the project root (next to `src/`). `API_BASE_URL` is also accepted as an alias for `API_URL`. The loader checks `env.json` first; when it contains both values, `.env` is not read. Both files are listed in `.gitignore`.
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-```
+```dotenv
 API_URL=http://localhost:8001
-API_KEY=a-sua-chave
+API_KEY=your-api-key
 ```
 
-Se faltar algum dos valores, a aplicação mostra um aviso "Erro de Configuração" ao abrir.
+If either value is missing, the application displays a "Configuration Error" dialog on startup.
 
-## Correr localmente
+## Running Locally
 
-Servir a raiz do projeto (não só `src/`, porque a configuração está um nível acima) e abrir `/src/`:
+Serve the project root, including the configuration files one directory above `src/`, and open `/src/`:
 
 ```powershell
 python -m http.server 5500 --bind 127.0.0.1
 ```
 
-Depois abrir http://localhost:5500/src/. Com o Live Server do VS Code, o endereço é o mesmo.
+Open http://localhost:5500/src/. The same address applies when using VS Code Live Server on that port.
 
-Se abrir a pasta pai `EXPAI` no VS Code, o endereço será
-`http://127.0.0.1:5500/EXPAI_Frontend/src/`. Nesse caso, manter a configuração
-`liveServer.settings.ignoreFiles` em `EXPAI/.vscode/settings.json`, que exclui
-`EXPAI_API` da vigilância. A API grava uploads e estados dos jobs em `storage/`;
-sem essa exclusão, o Live Server pode recarregar a página durante o processamento
-e perder a mesh ativa. Depois de alterar a configuração, parar e voltar a iniciar
-o Live Server.
+If you open the parent `EXPAI` directory in VS Code, the address is
+`http://127.0.0.1:5500/EXPAI_Frontend/src/`. Keep the
+`liveServer.settings.ignoreFiles` configuration in `EXPAI/.vscode/settings.json`,
+which excludes `EXPAI_API` from file watching. The API writes uploads and job
+states to `storage/`; without that exclusion, Live Server may reload the page
+during processing and lose the active mesh. Restart Live Server after changing
+this configuration.
 
-Neste modo, o `env.json`/`.env` é servido ao browser e **a chave fica visível** para quem abrir o site. Serve para desenvolvimento; para publicar, usar o Docker.
+In this mode, the browser can access `env.json` / `.env`, so **the API key is visible** to anyone who opens the site. This setup is intended for development; use Docker for deployment.
 
 ## Docker
 
-A imagem (nginx) serve o conteúdo de `src/` e faz de **proxy para a API** em `/api/`. É o nginx que acrescenta a `X-API-Key` a cada pedido, por isso a chave fica só no servidor e nunca chega ao browser. Como o browser só fala com o próprio site, também não é preciso configurar CORS na API.
+The nginx image serves `src/` and **proxies API requests** through `/api/`. nginx adds `X-API-Key` to each request, keeping the key on the server and out of the browser. Because the browser only contacts the same origin, API CORS configuration is unnecessary in this setup.
 
-O `compose.yaml` lê do `.env` da raiz:
+`compose.yaml` reads these values from the root `.env`:
 
-| Variável | Uso |
+| Variable | Purpose |
 |---|---|
-| `API_KEY` | Chave da API (obrigatória) |
-| `API_UPSTREAM` | Endereço da API visto de dentro do contentor; por omissão `http://host.docker.internal:8001` (a API local) |
+| `API_KEY` | Required API key |
+| `API_UPSTREAM` | API address reachable from the container; defaults to `http://host.docker.internal:8001` (the local API) |
 
 ```powershell
 docker compose up -d --build
 ```
 
-O site fica em http://localhost:8080. No arranque, o contentor gera um `/env.json` com `API_URL=/api` e sem a chave verdadeira.
+The site is available at http://localhost:8080. At startup, the container generates `/env.json` with `API_URL=/api` and without the real API key.
 
-Ficheiros: `Dockerfile`, `compose.yaml` e a pasta `docker/` (configuração do nginx e script que gera o `env.json`).
+Relevant files: `Dockerfile`, `compose.yaml`, and `docker/` (nginx configuration and the script that generates `env.json`).
 
-Nota: o proxy esconde a chave, mas não restringe quem usa o site. Quem conseguir abrir o site consegue usar a API através dele; num site público convém pô-lo atrás de autenticação.
+The proxy hides the key but does not restrict access to the site. Anyone who can open the site can use the API through it; protect a public deployment with authentication.
 
-## Fluxo na aplicação
+## Application Workflow
 
-1. **Upload** de um `.obj`. A API limpa a malha (funde vértices, remove faces duplicadas e degeneradas); a vista "Original (High)" passa a mostrar essa malha limpa.
-2. **GNN**: corre primeiro e dá o heatmap de importância dos vértices.
-3. **RL**: corre a seguir, com o progresso real do job. A API só corre um RL de cada vez; se estiver ocupada, aparece "Em fila no servidor...".
-4. **Quad final**: a API converte o resultado do RL em quads automaticamente; a vista "Otimizado (Low)" mostra essa malha.
-5. **DSS**: análise da original (`snapshot=0`), da malha final e, a pedido, de cada snapshot.
-6. **Snapshots** (botão "Decimation Report"): para cada snapshot, "Gerar quads" (cerca de 1 min), imagem do quad e carregamento no 3D.
+1. **Upload** an `.obj` file. The API cleans the mesh by welding vertices and removing duplicate and degenerate faces; the "Original (High)" view then displays the cleaned mesh.
+2. **GNN** runs first and provides the vertex importance heatmap.
+3. **RL** follows, displaying actual job progress. The API runs one RL job at a time; when busy, the interface displays "Queued on server...".
+4. **Final quad conversion** runs automatically on the RL result; the "Optimized (Low)" view displays the resulting mesh.
+5. **DSS** audits the original mesh (`snapshot=0`), the final mesh, and individual snapshots on demand. The analysis request returns the full report directly; visualization data is fetched separately from `/viewer`. Legacy job-based API responses are also supported.
+6. **Snapshots**, available in "Decimation Report", provide intermediate quad meshes, renders, and loading into the 3D viewport. Failed snapshot generation can be retried.
 
-O RL demora 20–40 minutos (50 000 passos, fixados pelo modelo da API). Para testes, a API local aceita `RL_MAX_STEPS` (ex.: `2000`) no seu `.env.local`, o que reduz cada RL a cerca de 1 minuto.
+RL typically takes 20–40 minutes (50,000 steps, set by the API model). For testing, the local API accepts `RL_MAX_STEPS` (for example, `2000`) in its `.env.local`, reducing each RL run to approximately one minute.
 
-## Estrutura
+## Project Structure
 
-| Ficheiro | Conteúdo |
+| File | Purpose |
 |---|---|
-| `src/index.html` | Página e layout |
-| `src/styles.css` | Estilos |
-| `src/config.js` | Leitura de `API_URL` / `API_KEY` |
-| `src/api.js` | Pedidos à API: jobs (RL, quad, DSS), polling, fila por malha, erros (`ApiError`, mensagens em PT por código HTTP) |
-| `src/main.js` | Viewport 3D, upload, GNN, RL, snapshots, exportação |
-| `src/qa.js` | Auditoria DSS e respetiva interface |
-| `src/error-modal.js` | Pop-up de erros reutilizável |
-| `src/fixtures/` | Resultados DSS de exemplo, para testar a interface sem a API |
-| `frontend-api.md` | Guia da API para o frontend |
-| `plano-frontend-api.md` | Plano e estado da adaptação à API com jobs, com notas sobre a API |
+| `src/index.html` | Page and layout |
+| `src/styles.css` | Styles |
+| `src/config.js` | Loading `API_URL` / `API_KEY` |
+| `src/api.js` | API requests: RL and quad jobs, direct DSS reports, legacy DSS polling, per-mesh queue, and errors (`ApiError`, English messages by HTTP status) |
+| `src/main.js` | 3D viewport, upload, GNN, RL, snapshots, and export |
+| `src/qa.js` | DSS audits and their interface |
+| `src/error-modal.js` | Reusable error dialog |
+| `src/fixtures/` | Sample DSS results for testing the interface without the API |
+| `frontend-api.md` | Frontend API guide |
+| `plano-frontend-api.md` | API integration plan and status, including job handling and API notes |
 
-## Erros da API
+## API Errors
 
-Todas as respostas de erro da API têm o formato `{ "error": ..., "message": ... }`. O frontend mostra um título e uma explicação em português por código HTTP (401, 404, 409, 413, 415, 422, 429, 503, 507, 5xx) e a `message` da API como pormenor.
+All API error responses use `{ "error": ..., "message": ... }`. The frontend displays an English title and explanation based on HTTP status (401, 404, 409, 413, 415, 422, 429, 503, 507, and 5xx), with the API `message` as additional detail. English messages returned by the API are preserved.
 
-Se o upload falhar sem resposta legível (rede, ligação cortada a meio), o frontend faz um pedido a `/health` e outro autenticado para dizer se a API está em baixo, se a chave é recusada ou se foi o upload que falhou.
+If an upload fails without a readable response (for example, a network failure or interrupted connection), the frontend sends a `/health` request and an authenticated request to distinguish an unavailable API, a rejected key, and a rejected upload.
+
+## Tests
+
+Run the DSS regression tests with Node.js 18 or later:
+
+```bash
+node --test tests/dss.test.cjs
+```
+
+The tests cover direct reports, legacy jobs, request timeouts, and completion and error states in both DSS panels. They do not contact the API.

@@ -10,85 +10,85 @@
     "use strict";
 
     // ═══════════════════════════════════════════════════════════════════
-    //  1. DICIONÁRIO DE EXPLICAÇÕES EM PORTUGUÊS (RIGOROSO E DIDÁTICO)
+    //  1. ENGLISH TOPOLOGY CHECK EXPLANATIONS
     // ═══════════════════════════════════════════════════════════════════
     const QA_EXPLANATIONS = {
         // ── Erros: a malha não serve como está ──────────────────────────
         holes: {
-            title: "Buracos",
-            category: "Estanquicidade",
+            title: "Holes",
+            category: "Watertightness",
             severity: "error",
             color: "#eab308", // Amarelo
-            what: "Sítios onde a superfície não está fechada: arestas com uma só face. Inclui as fendas: um vértice pousado numa aresta sem estar ligado a ela. Numa fenda as duas arestas ficam uma sobre a outra e a malha parece fechada.",
-            why: () => "Uma malha aberta não tem interior: falha em booleanas, impressão 3D e cálculo de volume, e vê-se através dela.",
-            how: "Fechar o buraco (Fill / Grid Fill); numa fenda, fundir os vértices (Merge by Distance)."
+            what: "Open surface boundaries: edges incident to only one face. Includes cracks where a vertex lies on an edge without being connected to it. Overlapping boundary edges can make a cracked mesh appear closed.",
+            why: () => "An open mesh does not enclose a volume: Boolean operations, 3D printing, and volume calculations can fail, and gaps remain visible.",
+            how: "Close holes with Fill / Grid Fill; weld vertices across cracks with Merge by Distance."
         },
         flipped_normals: {
-            title: "Normais Invertidas",
-            category: "Orientação",
+            title: "Inverted Normals",
+            category: "Orientation",
             severity: "error",
             color: "#ec4899", // Rosa
-            what: "Faces viradas ao contrário: contra as faces vizinhas, ou uma parte fechada inteira virada para dentro (do avesso).",
-            why: () => "A face aparece escura ou invisível (backface culling), o sombreamento suave estraga-se e o volume e as booleanas ficam errados.",
-            how: "Recalcular as normais para fora (Recalculate Outside) ou inverter as faces assinaladas (Flip)."
+            what: "Faces oriented against their neighbors, or an entire closed component with inward-facing normals.",
+            why: () => "Faces appear dark or invisible with backface culling; smooth shading, volume calculations, and Boolean operations can produce incorrect results.",
+            how: "Use Recalculate Outside to orient normals outward, or Flip the flagged faces."
         },
         overlaps: {
-            title: "Sobreposições",
-            category: "Geometria",
+            title: "Overlaps",
+            category: "Geometry",
             severity: "error",
             color: "#8b5cf6", // Púrpura
-            what: "Faces que atravessam outra face, que se dobram até tocar na mesma parte, ou que repetem outra face (os mesmos vértices).",
-            why: () => "A superfície fura-se a si própria ou tem duas faces no mesmo sítio: interior ambíguo, cintilação no render (z-fighting), booleanas e impressão 3D falham.",
-            how: "Apagar as faces repetidas; afastar as que se cruzam (Slide / Grab) ou refazer a zona dobrada."
+            what: "Faces that intersect other faces, fold back into the same surface, or duplicate another face using the same vertices.",
+            why: () => "Self-intersections and coincident faces create an ambiguous interior and z-fighting, and can cause Boolean operations and 3D printing to fail.",
+            how: "Delete duplicate faces; separate intersecting faces with Slide / Grab, or rebuild the folded region."
         },
         nonmanifold: {
-            title: "Não-Manifold",
-            category: "Integridade",
+            title: "Non-Manifold",
+            category: "Integrity",
             severity: "error",
             color: "#f97316", // Laranja
-            what: "Arestas com 3 ou mais faces, ou vértices onde duas peças se tocam num só ponto. O defeito é a aresta ou o vértice, não as faces à volta.",
-            why: () => "A superfície deixa de ter um lado de dentro e um de fora: quebra booleanas, subdivisão e impressão 3D.",
-            how: "Separar as peças (Rip / Split) ou apagar as faces a mais (muitas vezes faces internas)."
+            what: "Edges incident to three or more faces, or vertices where components meet at a single point. The defect belongs to the edge or vertex, rather than the adjacent faces.",
+            why: () => "The surface no longer defines a consistent interior and exterior, which can break Boolean operations, subdivision, and 3D printing.",
+            how: "Separate components with Rip / Split, or delete excess faces, often internal faces."
         },
         broken_faces: {
-            title: "Faces Inválidas",
-            category: "Geometria",
+            title: "Invalid Faces",
+            category: "Geometry",
             severity: "error",
             color: "#ef4444", // Vermelho
-            what: "Faces sem área ou com um vértice repetido (degeneradas), ou com o contorno cruzado, como um quad em laço (torcidas). Muitas vezes tapam uma T-junction: um vértice pousado na aresta da face ao lado, que conta em N-gons.",
-            why: () => "Normais indefinidas: artefactos de sombreamento, subdivisão imprevisível e instabilidade em simulações.",
-            how: "Degeneradas: apagar ou fundir os vértices (Merge by Distance). Numa T-junction, apagar a face sem área e ligar o vértice pousado à face do lado (Knife / Connect). Torcidas: trocar a ordem dos vértices ou refazer a face."
+            what: "Zero-area faces or faces with repeated vertices (degenerate), and faces with self-intersecting boundaries, such as bow-tie quads (twisted). They often conceal a T-junction: a vertex lying on an adjacent face edge, counted under N-gons.",
+            why: () => "Undefined normals cause shading artifacts, unpredictable subdivision, and unstable simulations.",
+            how: "For degenerate faces, delete or merge vertices with Merge by Distance. At a T-junction, delete the zero-area face and connect the vertex to the adjacent face with Knife / Connect. For twisted faces, reorder vertices or rebuild the face."
         },
         // ── Avisos: funciona, mas um modelador corrigia ────────────────
         ngons: {
             title: "N-gons",
-            category: "Topologia",
+            category: "Topology",
             severity: "warning",
             color: "#3b82f6", // Azul
-            what: "Faces com 5 ou mais vértices, e faces com um vértice de uma T-junction pousado num lado, escondido por uma face sem área (essa conta em Faces Inválidas): num modelador são n-gons. Um vértice a meio de um lado reto também conta: o painel da face diz quantos cantos ela tem de facto.",
-            why: () => "Subdivisão, UVs e game engines esperam quads ou triângulos; um n-gon é triangulado à sorte e pode sombrear mal.",
-            how: "Dividir a face em quads (Knife / Connect); um vértice a meio de um lado reto sai com Dissolve Vertices."
+            what: "Faces with five or more vertices, including faces with a T-junction vertex on an edge concealed by a zero-area face (counted under Invalid Faces). Modeling tools treat these as n-gons. Collinear vertices also count; the face panel reports the effective corner count.",
+            why: () => "Subdivision, UV workflows, and game engines expect quads or triangles; implicit n-gon triangulation can produce shading artifacts.",
+            how: "Split the face into quads with Knife / Connect; remove collinear vertices with Dissolve Vertices."
         },
         distorted_faces: {
-            title: "Faces Deformadas",
-            category: "Qualidade",
+            title: "Distorted Faces",
+            category: "Quality",
             severity: "warning",
             color: "#06b6d4", // Ciano
-            what: "Quads com ângulos fora dos limites, quads muito mais compridos do que largos (5:1 por defeito), e faces cujos vértices não estão no mesmo plano.",
-            why: () => "Esticam texturas, dão sombreamento em faixas ou vincos e deformam mal em animação.",
-            how: "Relaxar os vértices (Relax / Smooth), acrescentar loops na direção comprida ou planificar a face (Flatten)."
+            what: "Quads with out-of-range angles, high aspect ratios (5:1 by default), or noncoplanar vertices.",
+            why: () => "These can stretch textures, cause banding or creases in shading, and deform poorly during animation.",
+            how: "Relax vertices with Relax / Smooth, add edge loops along the elongated direction, or planarize the face with Flatten."
         }
     };
 
     /** O tipo de cada defeito, nas verificações que juntam vários. */
     const BREAKDOWN_LABELS = {
-        holes: { open_edges: "arestas abertas", cracks: "fendas" },
-        ngons: { ngons: "com 5+ vértices", t_junctions: "T-junction tapada" },
-        flipped_normals: { against_neighbours: "contra as vizinhas", inside_out: "do avesso", inside_out_parts: null },
-        overlaps: { crossing: "a cruzar", duplicates: "repetidas" },
-        nonmanifold: { edges: "arestas", vertices: "vértices" },
-        broken_faces: { degenerate: "sem área", twisted: "torcidas" },
-        distorted_faces: { bad_angles: "ângulos maus", thin: "esguias", nonplanar: "não planas" },
+        holes: { open_edges: "open edges", cracks: "cracks" },
+        ngons: { ngons: "with 5+ vertices", t_junctions: "Concealed T-junction" },
+        flipped_normals: { against_neighbours: "against neighboring faces", inside_out: "inside out", inside_out_parts: null },
+        overlaps: { crossing: "intersecting", duplicates: "duplicates" },
+        nonmanifold: { edges: "edges", vertices: "vertices" },
+        broken_faces: { degenerate: "zero area", twisted: "twisted" },
+        distorted_faces: { bad_angles: "out-of-range angles", thin: "high aspect ratio", nonplanar: "nonplanar" },
     };
     /** Porque é que esta face conta numa verificação que junta vários tipos, com o valor medido. */
     function faceKindText(key, apiCheck, faceIdx, res) {
@@ -99,8 +99,8 @@
                 .map(([cover]) => `#${cover}`);
             const size = qaPolygonFaces?.[faceIdx]?.length;
             const parts = [];
-            if (size > 4) parts.push(`${size} vértices`);
-            if (covers.length) parts.push(`tem uma T-junction num lado, tapada pela face sem área ${covers.join(", ")}`);
+            if (size > 4) parts.push(`${size} vertices`);
+            if (covers.length) parts.push(`has a T-junction on an edge, concealed by zero-area face ${covers.join(", ")}`);
             return parts.join(", ");
         }
         const byKind = apiCheck?.by_kind;
@@ -112,25 +112,25 @@
         for (const [kind, items] of Object.entries(byKind)) {
             if (!Array.isArray(items) || !items.includes(faceIdx)) continue;
             if (key === "distorted_faces" && kind === "bad_angles") {
-                parts.push(`ângulos ${fmt(perFace.min_angle?.[faceIdx], 0)}°–${fmt(perFace.max_angle?.[faceIdx], 0)}°`);
+                parts.push(`angles ${fmt(perFace.min_angle?.[faceIdx], 0)}°–${fmt(perFace.max_angle?.[faceIdx], 0)}°`);
             } else if (key === "distorted_faces" && kind === "thin") {
                 const ar = perFace.aspect_ratio?.[faceIdx];
-                parts.push(`esguia (${ar > 999 ? ">999" : fmt(ar)}:1)`);
+                parts.push(`high aspect ratio (${ar > 999 ? ">999" : fmt(ar)}:1)`);
             } else if (key === "distorted_faces" && kind === "nonplanar") {
                 const dev = perFace.plane_deviation?.[faceIdx];
-                parts.push(`não plana (${dev === null || dev === undefined ? "--" : (dev * 100).toFixed(1)}% fora do plano)`);
+                parts.push(`nonplanar (${dev === null || dev === undefined ? "--" : (dev * 100).toFixed(1)}% out of plane)`);
             } else if (key === "broken_faces" && kind === "degenerate") {
                 const host = degenerateHost.get(faceIdx);
                 parts.push(host === undefined
-                    ? "sem área (é uma linha)"
-                    : `sem área (é uma linha: mostrada como faixa sobre a face #${host})`);
+                    ? "zero area (a line)"
+                    : `zero area (a line: displayed as a strip over face #${host})`);
             } else {
                 parts.push(labels[kind] || kind.replace(/_/g, " "));
             }
         }
         const hosts = key === "broken_faces" ? apiCheck?.hosts?.[String(faceIdx)] : null;
         if (hosts?.length) {
-            parts.push(`tapa uma T-junction com a face ${hosts.map(h => `#${h}`).join(", ")}`);
+            parts.push(`conceals a T-junction with face ${hosts.map(h => `#${h}`).join(", ")}`);
         }
         return parts.join(", ");
     }
@@ -154,11 +154,11 @@
         const verts = (apiCheck?.vertices || []).filter(v => faceVerts.includes(v));
         const parts = [];
         if (key === "holes") {
-            if (edges) parts.push(`${edges} aresta(s) aberta(s)`);
-            if (verts.length) parts.push(`fenda em ${verts.map(v => `V#${v}`).join(", ")}`);
+            if (edges) parts.push(`${edges} open edge(s)`);
+            if (verts.length) parts.push(`crack at ${verts.map(v => `V#${v}`).join(", ")}`);
         } else if (key === "nonmanifold") {
-            if (edges) parts.push(`${edges} aresta(s) com 3+ faces`);
-            if (verts.length) parts.push(`peças tocam-se em ${verts.map(v => `V#${v}`).join(", ")}`);
+            if (edges) parts.push(`${edges} edge(s) incident to 3+ faces`);
+            if (verts.length) parts.push(`components meet at ${verts.map(v => `V#${v}`).join(", ")}`);
         }
         return parts.join(", ");
     }
@@ -167,8 +167,8 @@
     function edgeFlowKinds(res, vIdx) {
         const flow = res?.edge_flow || {};
         const kinds = [];
-        if (flow.smooth_poles?.includes(vIdx)) kinds.push("polo numa zona lisa");
-        if (flow.high_valence?.includes(vIdx)) kinds.push("valência alta");
+        if (flow.smooth_poles?.includes(vIdx)) kinds.push("pole on a smooth region");
+        if (flow.high_valence?.includes(vIdx)) kinds.push("high valence");
         return kinds;
     }
 
@@ -189,25 +189,25 @@
 
     /** Como cada verificação aparece no 3D (para a caixa "No 3D" da lista). */
     function mapHowText(key) {
-        if (key === "broken_faces") return "uma face sem área é só uma linha, por isso aparece como uma faixa desta cor, alargada de propósito, deitada sobre a face do lado, com o número da face (clica na faixa ou no número para a ver); as torcidas são pintadas desta cor.";
-        if (key === "holes") return "as arestas abertas aparecem como linhas grossas desta cor; as faces não são pintadas. Numa fenda as duas arestas ficam uma sobre a outra e parecem fechadas: o vértice pousado leva um ponto com a etiqueta «fenda».";
-        if (key === "nonmanifold") return "as arestas com 3 ou mais faces aparecem como linhas grossas desta cor e os vértices onde as peças se tocam como pontos; as faces não são pintadas.";
-        return "as faces são pintadas desta cor.";
+        if (key === "broken_faces") return "A zero-area face is a line, so it is displayed as an intentionally widened strip in this color over the adjacent face, labeled with its face index (click the strip or label to inspect it). Twisted faces are shaded in this color.";
+        if (key === "holes") return "Open edges are displayed as thick lines in this color; faces are not shaded. At a crack, overlapping edges may appear closed: the unconnected vertex is marked with a point labeled «crack».";
+        if (key === "nonmanifold") return "Edges incident to three or more faces are displayed as thick lines in this color, and vertices where components meet are marked as points; faces are not shaded.";
+        return "Faces are shaded in this color.";
     }
 
-    /** Textos de um check: os nossos (PT) pelo código; um check novo usa os da API. */
+    /** Check copy: English labels by code, with API text for unknown checks. */
     function getCheckInfo(key, apiCheck) {
         if (QA_EXPLANATIONS[key]) {
             return QA_EXPLANATIONS[key];
         }
         return {
             title: apiCheck?.title || key.replace(/_/g, " ").toUpperCase(),
-            category: "Verificação",
+            category: "Check",
             severity: apiCheck?.severity || "warning",
             color: "#64748b",
-            what: apiCheck?.description || `Verificação automatizada: ${key}.`,
-            why: () => "Potencial anomalia geométrica ou topológica reportada pelo algoritmo.",
-            how: "Inspecionar a malha e verificar a integridade dos polígonos afetados."
+            what: apiCheck?.description || `Automated check: ${key}.`,
+            why: () => "Potential geometric or topological anomaly reported by the algorithm.",
+            how: "Inspect the mesh and check the integrity of the affected polygons."
         };
     }
 
@@ -222,7 +222,7 @@
     const QAState = {
         activeMeshId: null,
         activeSnapshot: null,
-        activeMeshName: "Malha Otimizada Final",
+        activeMeshName: "Final Optimized Mesh",
         statusData: null,
         resultData: null,
         rawObjText: null,
@@ -287,13 +287,13 @@
             btn.classList.toggle("btn-primary", isMapActive);
             btn.classList.toggle("btn-outline", !isMapActive);
             btn.innerHTML = isMapActive
-                ? "<span>🎨 Desativar Mapa de Topologia</span>"
-                : "<span>🎨 Ativar Mapa de Topologia</span>";
+                ? "<span>🎨 Disable Topology Map</span>"
+                : "<span>🎨 Enable Topology Map</span>";
         });
 
         [document.getElementById("side-dss-map-badge"), document.getElementById("dss-drawer-map-badge")].forEach(badge => {
             if (!badge) return;
-            badge.textContent = isMapActive ? "Ativo" : "Desativado";
+            badge.textContent = isMapActive ? "Enabled" : "Disabled";
             badge.classList.toggle("active", isMapActive);
         });
     }
@@ -635,7 +635,7 @@
         const crackColor = getCheckInfo("holes", res.checks.holes).color || "#eab308";
         for (const vIdx of cracks) {
             const pos = positionOfVertex(vIdx);
-            if (pos) labels.push(["fenda", crackColor, pos, { vertexIdx: vIdx }]);
+            if (pos) labels.push(["crack", crackColor, pos, { vertexIdx: vIdx }]);
         }
         const [positions, colors] = toArrays(segments);
         if (positions.length) {
@@ -919,26 +919,26 @@
         const chip = (key, data) => {
             const info = getCheckInfo(key, data);
             const rgb = mapColorRGB(key, data).map(v => Math.round(v * 255));
-            const severity = data.severity === "error" ? "erro" : "aviso";
+            const severity = data.severity === "error" ? "error" : "warning";
             const active = QAState.focusCheck === key;
             // Arestas e vértices: a amostra é uma linha (as faces não são pintadas).
             const swatch = isElementCheck(key) ? " line" : "";
-            return `<button type="button" class="qa-legend-chip${active ? " active" : ""}" data-check="${key}" title="${active ? "Voltar a ver tudo" : "Ver só esta"} (${severity})">
+            return `<button type="button" class="qa-legend-chip${active ? " active" : ""}" data-check="${key}" title="${active ? "Show all checks" : "Isolate this check"} (${severity})">
                 <span class="qa-legend-swatch${swatch}" style="background:rgb(${rgb.join(",")});"></span>${info.title}<span class="qa-legend-count">${data.count}</span></button>`;
         };
         const warnings = Object.values(checks).filter(d => d?.severity === "warning" && d?.count > 0).length;
         const flow = edgeFlowVertices(res).length;
         const toggles = [];
         if (!QAState.focusCheck && warnings) {
-            toggles.push(`<button type="button" class="qa-legend-chip toggle${QAState.showWarnings ? " active" : ""}" data-toggle="warnings" title="Os avisos não partem a malha: só aparecem se os ligares">${QAState.showWarnings ? "Esconder avisos" : "Mostrar avisos"}<span class="qa-legend-count">${warnings}</span></button>`);
+            toggles.push(`<button type="button" class="qa-legend-chip toggle${QAState.showWarnings ? " active" : ""}" data-toggle="warnings" title="Warnings do not invalidate the mesh: enable them to display them">${QAState.showWarnings ? "Hide warnings" : "Show warnings"}<span class="qa-legend-count">${warnings}</span></button>`);
         }
         if (flow) {
-            toggles.push(`<button type="button" class="qa-legend-chip toggle${QAState.showEdgeFlow ? " active" : ""}" data-toggle="edge-flow" title="Polos numa zona lisa e valências altas: informação, não conta para o veredicto"><span class="qa-legend-swatch dot" style="background:${EDGE_FLOW_HEX};"></span>Polos<span class="qa-legend-count">${flow}</span></button>`);
+            toggles.push(`<button type="button" class="qa-legend-chip toggle${QAState.showEdgeFlow ? " active" : ""}" data-toggle="edge-flow" title="Poles on smooth regions and high-valence vertices: informational, excluded from the verdict"><span class="qa-legend-swatch dot" style="background:${EDGE_FLOW_HEX};"></span>Poles<span class="qa-legend-count">${flow}</span></button>`);
         }
         chips.innerHTML = shown.map(([key, data]) => chip(key, data)).join("")
-            + `<span class="qa-legend-chip clean"><span class="qa-legend-swatch" style="background:${CLEAN_FACE_HEX};"></span>Sem problemas</span>`
+            + `<span class="qa-legend-chip clean"><span class="qa-legend-swatch" style="background:${CLEAN_FACE_HEX};"></span>No issues</span>`
             // Avisos e polos não são erros: ficam numa linha à parte.
-            + (toggles.length ? `<span class="qa-legend-extra-title">Mostrar também (não são erros)</span>${toggles.join("")}` : "");
+            + (toggles.length ? `<span class="qa-legend-extra-title">Also Show (Not Errors)</span>${toggles.join("")}` : "");
         chips.querySelectorAll("button.qa-legend-chip").forEach(button => {
             button.addEventListener("click", () => {
                 const toggle = button.dataset.toggle;
@@ -1026,8 +1026,8 @@
             if (legendTitle) {
                 legendTitle.style.display = "block";
                 legendTitle.textContent = QAState.focusCheck
-                    ? "Só esta verificação (clica para ver tudo)"
-                    : (QAState.showWarnings ? "Erros (cor cheia) e avisos (cor suave)" : "Erros");
+                    ? "Isolated check (click to show all)"
+                    : (QAState.showWarnings ? "Errors (solid color) and warnings (muted color)" : "Errors");
             }
             renderMapLegend(res);
 
@@ -1244,11 +1244,11 @@
         if (typeEl) {
             const eff = res?.per_face?.effective_corners?.[faceIdx];
             const k = fVerts.length || 3;
-            const type = k === 3 ? "Triângulo" : (k === 4 ? "Quad" : "N-gon");
+            const type = k === 3 ? "Triangle" : (k === 4 ? "Quad" : "N-gon");
             // Um vértice a meio de uma aresta reta não é um canto.
             typeEl.textContent = (eff && eff !== k)
-                ? `${type} (${k} vértices, ${eff} cantos)`
-                : `${type} (${k} vértices)`;
+                ? `${type} (${k} vertices, ${eff} corners)`
+                : `${type} (${k} vertices)`;
         }
 
         const minAngle = res?.per_face?.min_angle?.[faceIdx];
@@ -1296,11 +1296,11 @@
             }
             if (own.length) own.forEach(tag => errorsBox.appendChild(tag));
             if (around.length) {
-                errorsBox.appendChild(heading("Nas arestas ou vértices desta face:"));
+                errorsBox.appendChild(heading("On this face's edges or vertices:"));
                 around.forEach(tag => errorsBox.appendChild(tag));
             }
             if (!own.length && !around.length && !covers.length) {
-                errorsBox.innerHTML = `<span class="qa-badge ok" style="color:#10b981;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.35);padding:0.2rem 0.5rem;border-radius:4px;font-size:0.72rem;font-weight:600;">✓ Sem problemas detetados</span>`;
+                errorsBox.innerHTML = `<span class="qa-badge ok" style="color:#10b981;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.35);padding:0.2rem 0.5rem;border-radius:4px;font-size:0.72rem;font-weight:600;">✓ No issues detected</span>`;
             }
         }
 
@@ -1349,17 +1349,17 @@
     //  8. RENDERIZAÇÃO DA BARRA LATERAL (MÉTRICAS & CHECKS)
     // ═══════════════════════════════════════════════════════════════════
     const VERDICT_LABELS = {
-        invalid: "❌ Inválida",
-        review: "⚠️ A rever",
-        ok: "✅ Sem erros nem avisos"
+        invalid: "❌ Invalid",
+        review: "⚠️ Needs Review",
+        ok: "✅ No Errors or Warnings"
     };
 
     function deriveQAVerdict(summary) {
         const verdict = summary?.verdict;
-        if (!verdict) return "Estado desconhecido (análise antiga: volte a analisar)";
+        if (!verdict) return "Unknown status (outdated analysis: run again)";
         const parts = [VERDICT_LABELS[verdict.status] || verdict.status];
-        if (verdict.error_faces > 0) parts.push(`${verdict.error_faces} face(s) com erros`);
-        if (verdict.warning_faces > 0) parts.push(`${verdict.warning_faces} face(s) com avisos`);
+        if (verdict.error_faces > 0) parts.push(`${verdict.error_faces} face(s) with errors`);
+        if (verdict.warning_faces > 0) parts.push(`${verdict.warning_faces} face(s) with warnings`);
         return parts.join(" • ");
     }
 
@@ -1380,13 +1380,13 @@
         const drawerStatus = document.getElementById("dss-drawer-status");
         const drawerVerdict = document.getElementById("dss-drawer-verdict");
 
-        const targetName = QAState.activeMeshName || "Malha Analisada";
+        const targetName = QAState.activeMeshName || "Analyzed Mesh";
         if (titleEl) titleEl.textContent = targetName;
         if (topChip) topChip.textContent = targetName;
         if (drawerTitle) drawerTitle.textContent = targetName;
 
         const statusClass = `status-badge ${stat.status === 'done' ? 'online' : (stat.status === 'failed' ? 'error' : 'working')}`;
-        const statusTxt = stat.status === 'done' ? 'Concluído' : (stat.status === 'failed' ? 'Falhou' : 'A Processar');
+        const statusTxt = stat.status === 'done' ? 'Complete' : (stat.status === 'failed' ? 'Failed' : 'Processing');
         if (statusEl) {
             statusEl.className = statusClass;
             statusEl.textContent = statusTxt;
@@ -1439,7 +1439,7 @@
         renderLimitations(summary.limitations, summary.warnings);
     }
 
-    const SHAPE_LABELS = { flat: "Plana (hard-surface)", curved: "Curva (orgânica)", mixed: "Mista" };
+    const SHAPE_LABELS = { flat: "Flat (Hard Surface)", curved: "Curved (Organic)", mixed: "Mixed" };
 
     function shapeText(shape) {
         if (!shape?.type) return "--";
@@ -1449,14 +1449,14 @@
     function shapeTitle(shape) {
         if (!shape?.type) return "";
         const pct = (v) => `${Math.round((v || 0) * 100)}%`;
-        return `Arestas planas ${pct(shape.flat_edges)} • curvas ${pct(shape.curved_edges)} • vivas ${pct(shape.sharp_edges)} (pelo comprimento)`;
+        return `Flat edges ${pct(shape.flat_edges)} • curved ${pct(shape.curved_edges)} • sharp ${pct(shape.sharp_edges)} (by length)`;
     }
 
     /** O cartão lateral do DSS: estanque, forma e as verificações que encontraram algo. */
     function renderSideDSSFacts(topo, checks) {
         const wtEl = document.getElementById("side-dss-watertight");
         if (wtEl) {
-            wtEl.textContent = topo?.is_closed === undefined ? "--" : (topo.is_closed ? "Sim" : "Não");
+            wtEl.textContent = topo?.is_closed === undefined ? "--" : (topo.is_closed ? "Yes" : "No");
             wtEl.style.color = topo?.is_closed === undefined ? "" : (topo.is_closed ? "#34d399" : "#f87171");
         }
         const shapeEl = document.getElementById("side-dss-shape");
@@ -1492,15 +1492,15 @@
         const wtEl = document.getElementById("qa-topo-watertight");
         if (wtEl) {
             wtEl.innerHTML = topo.is_closed
-                ? `<span class="qa-badge ok">Sim</span>`
-                : `<span class="qa-badge critical">Não</span>`;
+                ? `<span class="qa-badge ok">Yes</span>`
+                : `<span class="qa-badge critical">No</span>`;
         }
 
         const mfEl = document.getElementById("qa-topo-manifold");
         if (mfEl) {
             mfEl.innerHTML = topo.is_manifold
-                ? `<span class="qa-badge ok">Sim</span>`
-                : `<span class="qa-badge critical">Não</span>`;
+                ? `<span class="qa-badge ok">Yes</span>`
+                : `<span class="qa-badge critical">No</span>`;
         }
 
         const eulerEl = document.getElementById("qa-topo-euler");
@@ -1515,15 +1515,15 @@
         const preserved = chamfer ? Math.max(0, 100 - chamfer.chamfer_pct) : null;
         setText("qa-topo-chamfer", preserved === null ? "—" : `${fmt(preserved, 3)}%`);
         // Fluxo de arestas: informação, não conta para o veredicto.
-        setText("qa-poles-summary", `${topo.smooth_poles ?? 0} em zona lisa • ${topo.high_valence_vertices ?? 0} valência alta (informação, não são erros)`);
+        setText("qa-poles-summary", `${topo.smooth_poles ?? 0} on smooth regions • ${topo.high_valence_vertices ?? 0} high valence (informational, not errors)`);
         const aspect = topo.quad_aspect_ratio || {};
-        setText("qa-aspect-summary", `média ${fmt(aspect.mean, 1)} • máx ${fmt(aspect.max, 1)}`);
+        setText("qa-aspect-summary", `mean ${fmt(aspect.mean, 1)} • max ${fmt(aspect.max, 1)}`);
 
         const boundEl = document.getElementById("qa-topo-boundary-edges");
-        if (boundEl) boundEl.textContent = (topo.boundary_edges || 0).toLocaleString();
+        if (boundEl) boundEl.textContent = (topo.boundary_edges || 0).toLocaleString("en-US");
 
         const nonManEl = document.getElementById("qa-topo-nonman-edges");
-        if (nonManEl) nonManEl.textContent = (topo.nonmanifold_edges || 0).toLocaleString();
+        if (nonManEl) nonManEl.textContent = (topo.nonmanifold_edges || 0).toLocaleString("en-US");
 
         // Distribuição de Faces
         // Como o DSS: uma face com uma T-junction tapada num lado é, num modelador,
@@ -1548,7 +1548,7 @@
 
         const facesSummaryEl = document.getElementById("qa-faces-summary");
         if (facesSummaryEl) {
-            facesSummaryEl.textContent = `${totalFaces.toLocaleString()} Faces (${topo.vertices || 0} Vértices)`;
+            facesSummaryEl.textContent = `${totalFaces.toLocaleString("en-US")} Faces (${topo.vertices || 0} Vertices)`;
         }
 
         const barTris = document.getElementById("qa-bar-tris");
@@ -1583,9 +1583,9 @@
         if (sideBarNgons) sideBarNgons.style.width = `${ngonsPct}%`;
         const dominanceEl = document.getElementById("side-dss-dominance");
         if (dominanceEl) {
-            dominanceEl.textContent = quads === totalFaces ? "Só quads"
+            dominanceEl.textContent = quads === totalFaces ? "All quads"
                 : quads / totalFaces >= 0.5 ? "Quad-Dominant"
-                    : tris / totalFaces >= 0.5 ? "Tri-Dominant" : "Mista";
+                    : tris / totalFaces >= 0.5 ? "Tri-Dominant" : "Mixed";
         }
 
         const isOriginalMesh = (QAState.activeSnapshot === 0 || QAState.activeMeshName?.includes("Original"));
@@ -1593,9 +1593,9 @@
             const origWtEl = document.getElementById("orig-watertight-val");
             const origMfEl = document.getElementById("orig-manifold-val");
             const origBdEl = document.getElementById("orig-boundary-val");
-            if (origWtEl) origWtEl.innerHTML = topo.is_closed ? `<span style="color:#34d399;">Sim</span>` : `<span style="color:#f87171;">Não</span>`;
-            if (origMfEl) origMfEl.innerHTML = topo.is_manifold ? `<span style="color:#34d399;">Sim</span>` : `<span style="color:#f87171;">Não</span>`;
-            if (origBdEl) origBdEl.textContent = (topo.boundary_edges || 0).toLocaleString();
+            if (origWtEl) origWtEl.innerHTML = topo.is_closed ? `<span style="color:#34d399;">Yes</span>` : `<span style="color:#f87171;">No</span>`;
+            if (origMfEl) origMfEl.innerHTML = topo.is_manifold ? `<span style="color:#34d399;">Yes</span>` : `<span style="color:#f87171;">No</span>`;
+            if (origBdEl) origBdEl.textContent = (topo.boundary_edges || 0).toLocaleString("en-US");
         }
 
         // Ângulos
@@ -1638,8 +1638,8 @@
         if (!container || !summaryChecks) return;
         container.innerHTML = "";
 
-        const UNIT_LABELS = { faces: "faces", vertices: "vértices", holes: "buracos" };
-        const SEVERITY_LABELS = { error: "Erro", warning: "Aviso", info: "Info" };
+        const UNIT_LABELS = { faces: "faces", vertices: "vertices", holes: "holes" };
+        const SEVERITY_LABELS = { error: "Error", warning: "Warning", info: "Info" };
 
         // A verificação aberta deixou de existir (outra análise): volta aos erros.
         if (QAState.focusCheck && !(summaryChecks[QAState.focusCheck]?.count > 0)) QAState.focusCheck = null;
@@ -1657,7 +1657,7 @@
                     const divider = document.createElement("div");
                     divider.className = "qa-checks-divider";
                     divider.style.cssText = "display:flex;align-items:center;gap:0.5rem;margin:0.6rem 0 0.35rem;font-size:0.7rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#10b981;";
-                    divider.innerHTML = `<span style="flex:1;height:1px;background:rgba(16,185,129,0.35);"></span>✓ Sem problemas (${clean.length})<span style="flex:1;height:1px;background:rgba(16,185,129,0.35);"></span>`;
+                    divider.innerHTML = `<span style="flex:1;height:1px;background:rgba(16,185,129,0.35);"></span>✓ No issues (${clean.length})<span style="flex:1;height:1px;background:rgba(16,185,129,0.35);"></span>`;
                     container.appendChild(divider);
                 }
                 continue;
@@ -1696,32 +1696,32 @@
             const affectedVertices = isElementCheck(checkKey) ? markerVertices(checkKey, QAState.resultData) : [];
             const isVertexAnomaly = affectedVertices.length > 0;
             const pills = (list, type) => `${list.slice(0, 16).map(idx => `<button type="button" class="qa-target-pill" data-index="${idx}" data-type="${type}" style="background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); color:#7dd3fc; border-radius:4px; padding:0.18rem 0.45rem; font-size:0.7rem; cursor:pointer; font-family:'JetBrains Mono',monospace; transition:all 0.15s ease;">${type === "vertex" ? 'V#' : '#'}${idx}</button>`).join('')}
-                                ${list.length > 16 ? `<span style="font-size:0.68rem; color:#94a3b8; align-self:center;">+${list.length - 16} mais</span>` : ''}`;
+                                ${list.length > 16 ? `<span style="font-size:0.68rem; color:#94a3b8; align-self:center;">+${list.length - 16} more</span>` : ''}`;
             const pillGroup = (label, list, type) => list.length ? `
                         <div style="margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed rgba(255,255,255,0.12);">
                             <div style="display:flex; justify-content:space-between; align-items:center;">
                                 <span style="font-size: 0.72rem; color: #38bdf8; font-weight: 600;">${label} (${list.length}):</span>
-                                <span style="font-size: 0.68rem; color: #94a3b8;">Clica para focar no 3D</span>
+                                <span style="font-size: 0.68rem; color: #94a3b8;">Click to focus in 3D</span>
                             </div>
                             <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.4rem;">
                                 ${pills(list, type)}
                             </div>
                         </div>` : "";
-            const vertexLabel = checkKey === "holes" ? "Fendas (vértice pousado)" : "Vértices onde as peças se tocam";
-            const faceLabel = isElementCheck(checkKey) ? "Faces junto ao defeito" : "Faces Afetadas";
+            const vertexLabel = checkKey === "holes" ? "Cracks (Unconnected Vertex)" : "Vertices Where Components Meet";
+            const faceLabel = isElementCheck(checkKey) ? "Faces Adjacent to Defect" : "Affected Faces";
 
             item.innerHTML = `
                 <div class="qa-check-header">
                     <div class="qa-check-title-group" style="display:flex;align-items:center;gap:0.55rem;">
                         <div>
                             <span class="qa-check-name">${info.title}</span>
-                            <span class="qa-check-counts">${isEvaluated ? `${count} ${basis} ${ratio !== null && count > 0 && unit === "faces" ? `(${ratio}%)` : ""}` : "Não avaliado"}</span>
+                            <span class="qa-check-counts">${isEvaluated ? `${count} ${basis} ${ratio !== null && count > 0 && unit === "faces" ? `(${ratio}%)` : ""}` : "Not evaluated"}</span>
                             ${notes}
                         </div>
                     </div>
                     <div style="display:flex;align-items:center;gap:0.4rem;">
                         <span class="qa-badge" style="${count > 0 ? `border: 1px solid ${checkColor}; color: ${checkColor}; background: ${checkColor}18; font-weight:700;` : (count === 0 ? 'border: 1px solid rgba(16,185,129,0.4); color: #10b981; background: rgba(16,185,129,0.1);' : '')}">
-                            ${!isEvaluated ? "Não avaliado" : (count === 0 ? "OK" : (SEVERITY_LABELS[checkData.severity] || "Prob."))}
+                            ${!isEvaluated ? "Not evaluated" : (count === 0 ? "OK" : (SEVERITY_LABELS[checkData.severity] || "Issue"))}
                         </span>
                         <span class="qa-chevron" style="color:#64748b;font-size:0.7rem;">▼</span>
                     </div>
@@ -1729,13 +1729,13 @@
                 <div class="qa-check-exp" style="display: none;">
                     <div style="display:flex;align-items:center;gap:0.45rem;margin-bottom:0.6rem;padding:0.4rem 0.6rem;background:${checkColor}15;border:1px solid ${checkColor}35;border-radius:6px;font-size:0.73rem;color:${checkColor};font-weight:600;">
                         <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${checkColor};box-shadow:0 0 4px ${checkColor};"></span>
-                        No 3D: ${mapHowText(checkKey)}
+                        In 3D: ${mapHowText(checkKey)}
                     </div>
-                    <h6>O que é?</h6>
+                    <h6>What Is It?</h6>
                     <p>${info.what}</p>
-                    <h6>Porque importa?</h6>
+                    <h6>Why Does It Matter?</h6>
                     <p>${typeof info.why === 'function' ? info.why(checkData) : info.why}</p>
-                    <h6>Como corrigir?</h6>
+                    <h6>How to Fix It</h6>
                     <p>${info.how}</p>
                     ${pillGroup(vertexLabel, affectedVertices, "vertex")}
                     ${pillGroup(faceLabel, affectedIndices, "face")}
@@ -1816,7 +1816,7 @@
                     limListEl.appendChild(li);
                 });
             } else {
-                limListEl.innerHTML = `<li style="color:#94a3b8;">Nenhuma limitação adicional reportada.</li>`;
+                limListEl.innerHTML = `<li style="color:#94a3b8;">No additional limitations reported.</li>`;
             }
         }
 
@@ -1832,7 +1832,7 @@
                     warnListEl.appendChild(li);
                 });
             } else {
-                warnListEl.innerHTML = `<li style="color:#10b981;">Nenhum aviso reportado pelo pipeline.</li>`;
+                warnListEl.innerHTML = `<li style="color:#10b981;">No warnings reported by the pipeline.</li>`;
             }
         }
     }
@@ -2020,20 +2020,20 @@
         // Checks de vértices em que este vértice aparece.
         const vertexIssues = vertexMarkerChecks(res).filter(key => markerVertices(key, res).includes(vIdx));
 
-        if (titleEl) titleEl.textContent = `Vértice #${vIdx}`;
+        if (titleEl) titleEl.textContent = `Vertex #${vIdx}`;
         if (typeEl) {
             typeEl.textContent = vertexIssues.length
-                ? `${getCheckInfo(vertexIssues[0], res?.checks?.[vertexIssues[0]]).title} (Valência ${val})`
-                : `Vértice (Valência ${val})`;
+                ? `${getCheckInfo(vertexIssues[0], res?.checks?.[vertexIssues[0]]).title} (Valence ${val})`
+                : `Vertex (Valence ${val})`;
             typeEl.style.color = "#c084fc";
             typeEl.style.background = "rgba(192, 132, 252, 0.15)";
         }
-        if (minAEl) minAEl.textContent = `Valência: ${val}`;
+        if (minAEl) minAEl.textContent = `Valence: ${val}`;
         if (maxAEl) maxAEl.textContent = `Regular: ${regular}`;
         if (errorsBox) {
             const VERTEX_TEXT = {
-                holes: "fenda: está pousado numa aresta aberta sem estar ligado a ela (as duas arestas ficam uma sobre a outra e parecem fechadas)",
-                nonmanifold: "as peças da superfície tocam-se só neste vértice",
+                holes: "crack: lies on an open edge without being connected to it (overlapping edges may appear closed)",
+                nonmanifold: "surface components meet only at this vertex",
             };
             const tag = (color, text) => `<span class="qa-badge" style="border: 1px solid ${color}; color: ${color}; background: ${color}18; font-weight:600; font-size:0.72rem; padding:0.2rem 0.5rem; border-radius:4px;">${text}</span>`;
             const issues = vertexIssues.map(key => {
@@ -2042,10 +2042,10 @@
             });
             // Fluxo de arestas: informação, não é um erro.
             const flow = edgeFlowKinds(res, vIdx);
-            if (flow.length) issues.push(tag(EDGE_FLOW_HEX, `Fluxo de arestas (informação): ${flow.join(", ")}, valência ${val} (normal ${regular})`));
+            if (flow.length) issues.push(tag(EDGE_FLOW_HEX, `Edge Flow (Informational): ${flow.join(", ")}, valence ${val} (normal ${regular})`));
             errorsBox.innerHTML = issues.length
                 ? issues.join(" ")
-                : `<span class="qa-badge ok" style="color:#10b981;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.35);padding:0.2rem 0.5rem;border-radius:4px;font-size:0.72rem;font-weight:600;">✓ Sem problemas detetados</span>`;
+                : `<span class="qa-badge ok" style="color:#10b981;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.35);padding:0.2rem 0.5rem;border-radius:4px;font-size:0.72rem;font-weight:600;">✓ No issues detected</span>`;
         }
         if (vertsBox) {
             vertsBox.innerHTML = `<span class="qa-vert-chip" style="border-color:#c084fc; color:#c084fc;">X: ${vInfo.position.x.toFixed(2)} Y: ${vInfo.position.y.toFixed(2)} Z: ${vInfo.position.z.toFixed(2)}</span>`;
@@ -2374,13 +2374,13 @@
         const verdictEl = document.getElementById("qa-header-verdict");
         const badge = document.getElementById("side-dss-badge");
 
-        if (titleEl) titleEl.textContent = "Aguardando Análise";
+        if (titleEl) titleEl.textContent = "Awaiting Analysis";
         if (statusEl) {
             statusEl.className = "status-badge working";
-            statusEl.textContent = "Aguardando";
+            statusEl.textContent = "Waiting";
         }
         if (durationEl) durationEl.textContent = "--";
-        if (verdictEl) verdictEl.innerHTML = `<span style="color:#94a3b8;">Aguardando início da análise DSS...</span>`;
+        if (verdictEl) verdictEl.innerHTML = `<span style="color:#94a3b8;">Waiting for DSS analysis to start...</span>`;
         if (badge) {
             badge.style.display = "none";
             badge.textContent = "--";
@@ -2400,7 +2400,7 @@
 
         // Reset de listas
         const checksListEl = document.getElementById("qa-checks-list");
-        if (checksListEl) checksListEl.innerHTML = `<div style="padding:1rem;color:#94a3b8;text-align:center;font-size:0.8rem;">A aguardar análise DSS...</div>`;
+        if (checksListEl) checksListEl.innerHTML = `<div style="padding:1rem;color:#94a3b8;text-align:center;font-size:0.8rem;">Waiting for DSS analysis...</div>`;
         const histEl = document.getElementById("qa-valence-histogram");
         if (histEl) histEl.innerHTML = "";
         const limListEl = document.getElementById("qa-limitations-list");
@@ -2418,17 +2418,17 @@
         const drawerStatus = document.getElementById("dss-drawer-status");
         const drawerVerdict = document.getElementById("dss-drawer-verdict");
 
-        if (titleEl) titleEl.textContent = "Aguardando Decimação RL";
-        if (drawerTitle) drawerTitle.textContent = "Aguardando Decimação RL";
+        if (titleEl) titleEl.textContent = "Awaiting RL Decimation";
+        if (drawerTitle) drawerTitle.textContent = "Awaiting RL Decimation";
         if (statusEl) {
             statusEl.className = "status-badge working";
-            statusEl.textContent = "A aguardar RL";
+            statusEl.textContent = "Waiting for RL";
         }
         if (drawerStatus) {
             drawerStatus.className = "status-badge working";
-            drawerStatus.textContent = "A aguardar RL";
+            drawerStatus.textContent = "Waiting for RL";
         }
-        const waitMsg = `<span style="color:#94a3b8;">A auditoria DSS inicia automaticamente assim que o agente RL gerar a malha otimizada ou ao inspecionar um snapshot.</span>`;
+        const waitMsg = `<span style="color:#94a3b8;">The DSS audit starts automatically once the RL agent generates the optimized mesh, or when inspecting a snapshot.</span>`;
         if (verdictEl) {
             verdictEl.innerHTML = waitMsg;
         }
@@ -2456,12 +2456,12 @@
         const drawerVerdict = document.getElementById("dss-drawer-verdict");
         const quadFailed = /failed/i.test(message || "");
         const quadMissing = /run the quad first/i.test(message || "");
-        const label = quadFailed ? "Sem Quads" : (quadMissing ? "Sem Quads" : "À Espera do Quad");
+        const label = quadFailed ? "No Quads" : (quadMissing ? "No Quads" : "Awaiting Quad Mesh");
         const hint = quadFailed
-            ? "A conversão em quads desta malha falhou, por isso não há malha em quads para analisar."
+            ? "Quad conversion failed for this mesh, so there is no quad mesh to analyze."
             : quadMissing
-                ? "Este snapshot ainda não tem quads. Gere-os no Relatório de Decimação → Snapshots (\u201cGerar quads\u201d); a análise DSS corre quando terminarem."
-                : "A análise DSS precisa da malha em quads, que ainda não está pronta. Tente de novo quando a conversão terminar.";
+                ? "This snapshot has no quads yet. Generate them in Decimation Report → Snapshots (\u201cGenerate Quads\u201d); DSS analysis runs when conversion completes."
+                : "DSS analysis requires the quad mesh, which is not ready yet. Try again when conversion completes.";
         const html = `<span style="color:#fbbf24;font-weight:600;">⏳ ${hint}</span> <span style="color:#94a3b8;">(${message})</span>`;
         for (const el of [statusEl, drawerStatus]) {
             if (el) {
@@ -2492,11 +2492,11 @@
         }
 
         if (snapshot === 0) {
-            QAState.activeMeshName = "Malha Original (Upload)";
+            QAState.activeMeshName = "Original Mesh (Upload)";
         } else if (snapshot !== null && snapshot !== undefined) {
-            QAState.activeMeshName = `Snapshot #${snapshot} (${snapshot} junções)`;
+            QAState.activeMeshName = `Snapshot #${snapshot} (${snapshot} merges)`;
         } else {
-            QAState.activeMeshName = "Malha Otimizada Final";
+            QAState.activeMeshName = "Final Optimized Mesh";
         }
 
         const cacheKey = `${idToRun}_${snapshot ?? 'final'}`;
@@ -2517,14 +2517,14 @@
 
             if (statusEl) {
                 statusEl.className = "status-badge working";
-                statusEl.textContent = "A Analisar...";
+                statusEl.textContent = "Analyzing...";
             }
             if (drawerStatusEl) {
                 drawerStatusEl.className = "status-badge working";
-                drawerStatusEl.textContent = "A Extrair Análise...";
+                drawerStatusEl.textContent = "Retrieving Analysis...";
             }
             if (drawerVerdictEl) {
-                drawerVerdictEl.innerHTML = `<span class="loading-spin" style="display:inline-block;margin-right:0.35rem;">🔄</span> A extrair conformidade topológica e auditoria DSS da malha...`;
+                drawerVerdictEl.innerHTML = `<span class="loading-spin" style="display:inline-block;margin-right:0.35rem;">🔄</span> Retrieving mesh topology validation and DSS audit...`;
                 drawerVerdictEl.style.color = "#38bdf8";
             }
 
@@ -2535,9 +2535,11 @@
                     QAState.params,
                     snapshot,
                     (statusUpdate) => {
-                        if (statusEl) {
-                            statusEl.className = "status-badge working";
-                            statusEl.textContent = statusUpdate.status === "queued" ? "Em Fila..." : "A Processar...";
+                        for (const el of [statusEl, drawerStatusEl]) {
+                            if (el) {
+                                el.className = "status-badge working";
+                                el.textContent = statusUpdate.status === "queued" ? "Queued..." : "Processing...";
+                            }
                         }
                     }
                 ));
@@ -2549,7 +2551,7 @@
 
                 // O resultado (só a análise) e o que o 3D precisa para o desenhar.
                 const [resultRaw, viewerRaw] = await Promise.all([
-                    window.MeshQAAPI.downloadAnalysisResult(idToRun, snapshot),
+                    statusResult.result || window.MeshQAAPI.downloadAnalysisResult(idToRun, snapshot),
                     window.MeshQAAPI.getAnalysisViewer(idToRun, snapshot).catch(() => null),
                 ]);
                 const resultData = adaptDSS(resultRaw, viewerRaw);
@@ -2587,21 +2589,13 @@
 
             } catch (err) {
                 if (err?.status === 409) {
-                    console.info("[DSS] Análise indisponível por agora:", err.message);
+                    console.info("[DSS] Analysis currently unavailable:", err.message);
                     renderDSSUnavailable(err.message);
                     return;
                 }
-                console.warn("[DSS] Falha na API ao auditar:", err.message);
-                const verdictEl = document.getElementById("qa-header-verdict");
-                if (statusEl) {
-                    statusEl.className = "status-badge offline";
-                    statusEl.textContent = "Falhou";
-                }
-                if (verdictEl) {
-                    const info = window.describeApiError(err);
-                    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-                    verdictEl.innerHTML = `<span style="color:#ef4444;font-weight:600;">❌ ${esc(info.title)}:</span> <span style="color:#fca5a5;" title="${esc(info.detail)}">${esc(info.message)}</span>`;
-                }
+                console.warn("[DSS] API audit failed:", err.message);
+                const info = window.describeApiError(err);
+                renderDSSFailed({ error: `${info.title}: ${info.detail || info.message}` });
             } finally {
                 dssInFlight.delete(cacheKey);
             }
@@ -2616,7 +2610,7 @@
         const isSnap = (snapshotId !== null && snapshotId !== undefined && snapshotId !== 0);
         QAState.activeMeshName = isSnap
             ? `Snapshot #${snapshotId} (${snapshotId} Dissolves)`
-            : (snapshotId === 0 ? "Malha Original (Upload)" : "Malha Otimizada Final");
+            : (snapshotId === 0 ? "Original Mesh (Upload)" : "Final Optimized Mesh");
 
         const titleEl = document.getElementById("qa-target-title");
         const topChip = document.getElementById("top-active-mesh-chip");
@@ -2625,7 +2619,7 @@
         const verdictEl = document.getElementById("qa-header-verdict");
 
         if (titleEl) {
-            titleEl.textContent = isSnap ? `Snapshot #${snapshotId}` : "Malha Otimizada";
+            titleEl.textContent = isSnap ? `Snapshot #${snapshotId}` : "Optimized Mesh";
             titleEl.style.color = isSnap ? "#c084fc" : "#38bdf8";
         }
         if (topChip) topChip.textContent = QAState.activeMeshName;
@@ -2649,10 +2643,10 @@
             QAState.rawObjText = null;
             if (statusEl) {
                 statusEl.className = "status-badge working";
-                statusEl.textContent = "A Analisar...";
+                statusEl.textContent = "Analyzing...";
             }
             if (verdictEl) {
-                verdictEl.innerHTML = `<span class="loading-spin" style="display:inline-block;margin-right:0.35rem;">🔄</span> <span style="color:#94a3b8;">A calcular auditoria DSS ${isSnap ? `para Snapshot #${snapshotId}` : 'da malha otimizada'}...</span>`;
+                verdictEl.innerHTML = `<span class="loading-spin" style="display:inline-block;margin-right:0.35rem;">🔄</span> <span style="color:#94a3b8;">Computing DSS audit ${isSnap ? `for Snapshot #${snapshotId}` : 'for the optimized mesh'}...</span>`;
             }
             const sideQuadsEl = document.getElementById("side-dss-quads");
             const sideTrisEl = document.getElementById("side-dss-tris");
@@ -2671,7 +2665,7 @@
             // Disparar automaticamente a auditoria DSS em background assim que a malha entra no visualizador!
             if (idToRun) {
                 runDSSAnalysis(idToRun, snapshotId).catch(err => {
-                    console.warn("[DSS] Auditoria automática de fundo falhou:", err);
+                    console.warn("[DSS] Automatic background audit failed:", err);
                 });
             }
         }
@@ -2680,16 +2674,21 @@
 
     function renderDSSFailed(statusData) {
         const titleEl = document.getElementById("qa-target-title");
-        const statusEl = document.getElementById("qa-header-status");
-        const verdictEl = document.getElementById("qa-header-verdict");
 
-        if (titleEl) titleEl.textContent = QAState.activeMeshName || statusData?.mesh_id || "Malha Analisada";
-        if (statusEl) {
-            statusEl.className = "status-badge offline";
-            statusEl.textContent = "Falhou";
+        if (titleEl) titleEl.textContent = QAState.activeMeshName || statusData?.mesh_id || "Analyzed Mesh";
+        for (const id of ["qa-header-status", "dss-drawer-status"]) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.className = "status-badge offline";
+                el.textContent = "Failed";
+            }
         }
-        if (verdictEl) {
-            verdictEl.innerHTML = `<span style="color:#ef4444; font-weight:600;">❌ Falha na Análise:</span> <span style="color:#fca5a5;">${statusData?.error || "Erro no pipeline"}</span>`;
+        for (const id of ["qa-header-verdict", "dss-drawer-verdict"]) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.textContent = `❌ Analysis Failed: ${statusData?.error || "Pipeline error"}`;
+                el.style.color = "#fca5a5";
+            }
         }
     }
 
@@ -2697,11 +2696,11 @@
         try {
             const { status, result, objText } = await window.MeshQAAPI.loadLocalFixtures();
             QAState.activeMeshId = status.mesh_id || "53296970-b86b-4c00-97be-778bbbb39cf8";
-            QAState.activeMeshName = "Fixture de Teste (16 faces / 10 ngons)";
+            QAState.activeMeshName = "Test Fixture (16 faces / 10 n-gons)";
             await loadDSSData(status, result, objText);
         } catch (err) {
-            console.error("[Mesh QA Fixtures] Erro ao carregar fixtures locais:", err);
-            alert(`Erro ao carregar fixtures: ${err.message}`);
+            console.error("[Mesh QA Fixtures] Error loading local fixtures:", err);
+            alert(`Error loading fixtures: ${err.message}`);
         }
     }
 

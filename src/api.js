@@ -55,7 +55,7 @@ if (typeof window !== "undefined") {
  */
 class ApiError extends Error {
     constructor(status, error, message) {
-        super(message || error || `Erro HTTP ${status}`);
+        super(message || error || `Error HTTP ${status}`);
         this.name = "ApiError";
         this.status = status;   // código HTTP (0 = sem ligação)
         this.error = error;     // ex.: "Conflict", "Not Found"
@@ -64,7 +64,7 @@ class ApiError extends Error {
 window.ApiError = ApiError;
 
 /**
- * Texto em português para um erro da API, por código HTTP.
+ * English API error descriptions by HTTP status.
  * `detail` é sempre a `message` da API (em inglês), mostrada como pormenor.
  * @returns {{title: string, message: string, hint: string, short: string, detail: string}}
  */
@@ -75,49 +75,49 @@ function describeApiError(err) {
     const d = (title, message, hint, short) => ({ title, message, hint, short, detail });
 
     if (code === "Config") {
-        return d("Configuração em Falta", detail, "Preencha API_URL e API_KEY no .env (ou env.json).", "Configuração em falta");
+        return d("Missing Configuration", detail, "Set API_URL and API_KEY in .env (or env.json).", "Missing configuration");
     }
     if (code === "UploadRejected") {
-        return d("Upload Recusado", "A API recusou o ficheiro.",
-            "Confirme o tamanho do ficheiro e tente de novo.", "Upload recusado");
+        return d("Upload Rejected", "The API rejected the file.",
+            "Check the file size and try again.", "Upload rejected");
     }
     if (code === "Network" || status === 0 && code !== "Timeout" && code !== "JobFailed") {
-        return d("Sem Ligação à API", "Não foi possível contactar o servidor.",
-            "Confirme que a API está a correr e que o API_URL no .env está certo.", "Sem ligação à API");
+        return d("Cannot Connect to API", "Could not reach the server.",
+            "Check that the API is running and API_URL in .env is correct.", "Cannot connect to API");
     }
     if (code === "Timeout") {
-        return d("Tempo Limite Excedido", "O servidor demorou demasiado a responder.",
-            "Tente de novo daqui a pouco.", "Tempo limite excedido");
+        return d("Request Timed Out", "The server took too long to respond.",
+            "Try again shortly.", "Request timed out");
     }
     if (code === "JobFailed") {
-        return d("A Operação Falhou no Servidor", "O servidor não conseguiu concluir esta operação.",
-            "Tente de novo; se voltar a falhar, experimente outra malha.", "Falhou no servidor");
+        return d("Server Operation Failed", "The server could not complete this operation.",
+            "Try again; if it fails again, try another mesh.", "Server operation failed");
     }
     switch (status) {
-        case 401: return d("Chave de API Inválida", "A API recusou a chave de acesso.",
-            "Verifique a API_KEY no .env.", "Chave de API inválida");
-        case 404: return d("Não Encontrado", "A malha ou o resultado já não existe no servidor.",
-            "Os resultados expiram ao fim de algum tempo; volte a carregar o modelo.", "Não encontrado no servidor");
-        case 409: return d("Operação em Curso", "Já há uma operação a correr para esta malha, ou falta um passo anterior.",
-            "Espere que termine e tente de novo.", "Malha ocupada");
-        case 413: return d("Ficheiro Demasiado Grande", "O ficheiro excede o tamanho máximo aceite pela API.",
-            "Reduza a malha antes de a enviar.", "Ficheiro demasiado grande");
-        case 415: return d("Formato Não Suportado", "A API não aceita este tipo de ficheiro.",
-            "Envie um ficheiro .obj.", "Formato não suportado");
-        case 422: return d("Parâmetro Inválido", "A API rejeitou um dos parâmetros do pedido.",
-            "O pormenor abaixo diz qual e porquê.", "Parâmetro inválido");
-        case 429: return d("Demasiadas Tentativas", "O servidor está a limitar os pedidos.",
-            "Espere um pouco e tente de novo.", "Demasiadas tentativas");
-        case 503: return d("Serviço Ocupado", "O servidor está ocupado neste momento.",
-            "Tente de novo daqui a pouco.", "Serviço ocupado");
-        case 507: return d("Sem Espaço no Servidor", "O servidor ficou sem espaço em disco.",
-            "Contacte quem gere a API.", "Sem espaço no servidor");
+        case 401: return d("Invalid API Key", "The API rejected the access key.",
+            "Check API_KEY in .env.", "Invalid API key");
+        case 404: return d("Not Found", "The mesh or result no longer exists on the server.",
+            "Results expire after some time; upload the model again.", "Not found on server");
+        case 409: return d("Operation in Progress", "An operation is already running for this mesh, or a required previous step is missing.",
+            "Wait for it to finish and try again.", "Mesh busy");
+        case 413: return d("File Too Large", "The file exceeds the maximum size accepted by the API.",
+            "Reduce the mesh before uploading it.", "File too large");
+        case 415: return d("Unsupported Format", "The API does not accept this file type.",
+            "Upload an .obj file.", "Unsupported format");
+        case 422: return d("Invalid Parameter", "The API rejected a request parameter.",
+            "The details below identify the parameter and the reason.", "Invalid parameter");
+        case 429: return d("Too Many Requests", "The server is rate-limiting requests.",
+            "Wait a moment and try again.", "Too many requests");
+        case 503: return d("Service Busy", "The server is currently busy.",
+            "Try again shortly.", "Service busy");
+        case 507: return d("Server Storage Full", "The server has run out of disk space.",
+            "Contact the API administrator.", "Server storage full");
     }
     if (status >= 500) {
-        return d("Erro no Servidor", "O servidor encontrou um erro inesperado.",
-            "Tente de novo; se persistir, contacte quem gere a API.", "Erro no servidor");
+        return d("Server Error", "The server encountered an unexpected error.",
+            "Try again; if the issue persists, contact the API administrator.", "Server error");
     }
-    return d("Erro", detail || "Ocorreu um erro inesperado.", "", detail || "Erro");
+    return d("Error", detail || "An unexpected error occurred.", "", detail || "Error");
 }
 window.describeApiError = describeApiError;
 
@@ -127,7 +127,7 @@ window.describeApiError = describeApiError;
  */
 async function diagnoseUploadFailure() {
     if (!(await RetopoAPI.checkHealth())) {
-        return new ApiError(0, "Network", "Erro de rede ao carregar ficheiro para a API.");
+        return new ApiError(0, "Network", "Network error uploading the file to the API.");
     }
     try {
         // Pedido autenticado barato: 401 = chave errada; 404 = chave aceite
@@ -138,7 +138,7 @@ async function diagnoseUploadFailure() {
         }
     }
     return new ApiError(0, "UploadRejected",
-        "A API está a responder e aceita a chave, mas recusou o upload sem dizer porquê (por exemplo, ficheiro acima do limite de tamanho).");
+        "The API is responding and accepts the key, but rejected the upload without a reason (for example, the file may exceed the size limit).");
 }
 
 /**
@@ -152,7 +152,7 @@ function showApiError(err, overrides = {}) {
     const hint = overrides.hint ?? info.hint;
     const errors = info.detail && info.detail !== message ? [info.detail] : [];
     if (window.ErrorModal?.show) {
-        window.ErrorModal.show({ title, message, errors, hint: hint || undefined, buttonText: "Entendido" });
+        window.ErrorModal.show({ title, message, errors, hint: hint || undefined, buttonText: "Got It" });
     } else {
         alert(`${title}: ${message}${errors.length ? `\n\n${errors[0]}` : ""}`);
     }
@@ -161,7 +161,7 @@ window.showApiError = showApiError;
 
 async function toApiError(response) {
     let error = response.statusText || "";
-    let message = `Erro HTTP ${response.status}`;
+    let message = `Error HTTP ${response.status}`;
     try {
         const data = await response.json();
         if (typeof data?.error === "string") error = data.error;
@@ -193,7 +193,7 @@ async function apiRequest(path, init = {}) {
     await ensureConfigReady();
     const baseUrl = getApiBaseUrl();
     if (!baseUrl) {
-        throw new ApiError(0, "Config", "A variável API_URL não está configurada no .env. Impossível contactar o servidor.");
+        throw new ApiError(0, "Config", "API_URL is not configured in .env. Cannot contact the server.");
     }
     let response;
     try {
@@ -202,7 +202,7 @@ async function apiRequest(path, init = {}) {
             headers: baseHeaders(init.headers || {})
         });
     } catch (err) {
-        throw new ApiError(0, "Network", `Sem ligação à API (${err.message}).`);
+        throw new ApiError(0, "Network", `Cannot connect to API (${err.message}).`);
     }
     if (!response.ok) throw await toApiError(response);
     return response;
@@ -252,7 +252,7 @@ async function pollJob(getStatus, { intervalMs = 2000, timeoutMs = 0, onProgress
         }
         if (status?.status === "done" || status?.status === "failed") return status;
         if (timeoutMs && Date.now() - start >= timeoutMs) {
-            throw new ApiError(0, "Timeout", "Tempo limite excedido à espera do job.");
+            throw new ApiError(0, "Timeout", "Timed out waiting for the job.");
         }
         await sleep(intervalMs);
     }
@@ -329,11 +329,11 @@ window.RetopoAPI = {
             const apiKey = getApiKey();
 
             if (!baseUrl) {
-                reject(new ApiError(0, "Config", "A variável API_URL não está configurada no .env. Impossível contactar o servidor."));
+                reject(new ApiError(0, "Config", "API_URL is not configured in .env. Cannot contact the server."));
                 return;
             }
             if (!apiKey) {
-                reject(new ApiError(0, "Config", "A variável API_KEY não está configurada no .env."));
+                reject(new ApiError(0, "Config", "API_KEY is not configured in .env."));
                 return;
             }
 
@@ -355,7 +355,7 @@ window.RetopoAPI = {
 
                 if (xhr.status >= 200 && xhr.status < 300) {
                     if (!data?.mesh_id) {
-                        reject(new ApiError(xhr.status, "InvalidResponse", "A API não devolveu mesh_id."));
+                        reject(new ApiError(xhr.status, "InvalidResponse", "The API did not return mesh_id."));
                         return;
                     }
                     resolve(data.mesh_id);
@@ -363,7 +363,7 @@ window.RetopoAPI = {
                     reject(new ApiError(
                         xhr.status,
                         data?.error || "",
-                        data?.message || `Erro HTTP ${xhr.status}`
+                        data?.message || `Error HTTP ${xhr.status}`
                     ));
                 }
             };
@@ -554,12 +554,12 @@ window.RetopoAPI = {
             const final = await this.waitForRL(modelId, onProgress);
 
             if (final.status === "failed") {
-                throw new ApiError(500, "JobFailed", final.error || "A simplificação RL falhou.");
+                throw new ApiError(500, "JobFailed", final.error || "RL simplification failed.");
             }
 
             const simplifyResult = { ...(final.summary || {}), job: final };
             if (simplifyResult.quad?.error) {
-                console.warn("[RetopoAPI] O quad final falhou:", simplifyResult.quad.error);
+                console.warn("[RetopoAPI] Final quad conversion failed:", simplifyResult.quad.error);
             }
 
             let actions = [];
@@ -590,7 +590,7 @@ window.RetopoAPI = {
                 onRLStep({
                     step: simplifyResult.steps || 0,
                     progress: 100,
-                    log_message: `[Concluído] ${simplifyResult.accepted_dissolves || 0} dissolves aceites`,
+                    log_message: `[Complete] ${simplifyResult.accepted_dissolves || 0} dissolves accepted`,
                     is_critical: false,
                     raw_action: { accepted: true, accepted_dissolves: simplifyResult.accepted_dissolves || 0 }
                 });
@@ -600,7 +600,7 @@ window.RetopoAPI = {
                 onComplete(simplifyResult);
             }
         } catch (err) {
-            console.error("[RetopoAPI] Erro na simplificação via API:", err);
+            console.error("[RetopoAPI] API simplification error:", err);
             if (typeof onError === "function") {
                 onError(err);
             } else {
@@ -657,11 +657,11 @@ window.RetopoAPI = {
  */
 window.MeshQAAPI = {
     /**
-     * Inicia uma análise DSS (job).
-     * POST /v1/dss/{mesh_id}?snapshot={snapshot} → 202
+     * Computes or retrieves a DSS report (200). Legacy servers return a job (202).
+     * POST /v1/dss/{mesh_id}?snapshot={snapshot}
      * 409 se o quad ainda não existir / estiver a correr (a message diz o que falta).
      */
-    createAnalysis: function (meshId, options = {}, snapshot = null) {
+    createAnalysis: function (meshId, options = {}, snapshot = null, signal = undefined) {
         const body = {
             skip: Array.isArray(options.skip) ? options.skip : [],
             regular_valence: options.regular_valence !== undefined ? parseInt(options.regular_valence, 10) : 0,
@@ -670,6 +670,7 @@ window.MeshQAAPI = {
         };
         return meshJson(meshId, `/v1/dss/${enc(meshId)}${qs({ snapshot })}`, {
             method: "POST",
+            signal,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body)
         });
@@ -710,10 +711,29 @@ window.MeshQAAPI = {
     },
 
     /**
-     * Cria a análise e espera até 'done' ou 'failed' (consulta de 2 em 2 s).
+     * Returns the completed report directly; polls only legacy job responses.
      */
     runFullAnalysis: async function (meshId, options = {}, snapshot = null, onStatusUpdate = null, timeoutMs = 120000) {
-        await this.createAnalysis(meshId, options, snapshot);
+        const controller = new AbortController();
+        const timer = timeoutMs ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        let response;
+        try {
+            if (typeof onStatusUpdate === "function") onStatusUpdate({ status: "running" });
+            response = await this.createAnalysis(meshId, options, snapshot, controller.signal);
+        } catch (err) {
+            if (controller.signal.aborted) {
+                throw new ApiError(0, "Timeout", `Analysis timed out (${Math.round(timeoutMs / 1000)} seconds).`);
+            }
+            throw err;
+        } finally {
+            if (timer !== null) clearTimeout(timer);
+        }
+        if (Array.isArray(response?.verifications)) {
+            const completed = { status: "done", summary: response, result: response };
+            if (typeof onStatusUpdate === "function") onStatusUpdate(completed);
+            return completed;
+        }
+        if (response?.status === "done" || response?.status === "failed") return response;
         try {
             return await pollJob(() => this.getAnalysisStatus(meshId, snapshot), {
                 intervalMs: 2000,
@@ -722,7 +742,7 @@ window.MeshQAAPI = {
             });
         } catch (err) {
             if (err instanceof ApiError && err.error === "Timeout") {
-                throw new ApiError(0, "Timeout", `Tempo limite de análise excedido (${Math.round(timeoutMs / 1000)} segundos).`);
+                throw new ApiError(0, "Timeout", `Analysis timed out (${Math.round(timeoutMs / 1000)} seconds).`);
             }
             throw err;
         }
@@ -739,7 +759,7 @@ window.MeshQAAPI = {
         ]);
 
         if (!statRes.ok || !resRes.ok || !objRes.ok) {
-            throw new Error("Não foi possível carregar os ficheiros de fixture locais.");
+            throw new Error("Could not load local fixture files.");
         }
 
         const status = await statRes.json();

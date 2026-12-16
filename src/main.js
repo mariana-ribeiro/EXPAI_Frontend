@@ -134,17 +134,17 @@
         if (isLight) {
             document.body.classList.add("light-mode");
             if (themeToggleIcon) themeToggleIcon.textContent = "☀️";
-            if (themeToggleText) themeToggleText.textContent = "Claro";
+            if (themeToggleText) themeToggleText.textContent = "Light";
             if (btnThemeToggle) {
-                btnThemeToggle.setAttribute("title", "Mudar para Modo Escuro");
+                btnThemeToggle.setAttribute("title", "Switch to Dark Mode");
                 btnThemeToggle.classList.add("active");
             }
         } else {
             document.body.classList.remove("light-mode");
             if (themeToggleIcon) themeToggleIcon.textContent = "🌙";
-            if (themeToggleText) themeToggleText.textContent = "Escuro";
+            if (themeToggleText) themeToggleText.textContent = "Dark";
             if (btnThemeToggle) {
-                btnThemeToggle.setAttribute("title", "Mudar para Modo Claro");
+                btnThemeToggle.setAttribute("title", "Switch to Light Mode");
                 btnThemeToggle.classList.remove("active");
             }
         }
@@ -207,15 +207,15 @@
         if (!file.name.toLowerCase().endsWith(".obj")) {
             if (window.ErrorModal?.show) {
                 window.ErrorModal.show({
-                    title: "Formato Não Suportado",
-                    message: `O ficheiro "${file.name}" não está no formato .OBJ.`,
+                    title: "Unsupported Format",
+                    message: `The file "${file.name}" is not in .OBJ format.`,
                     errors: [
-                        "O pipeline de retopologia atualmente apenas suporta malhas no formato .OBJ."
+                        "The retopology pipeline currently supports only .OBJ meshes."
                     ],
-                    buttonText: "Entendido"
+                    buttonText: "Got It"
                 });
             } else {
-                alert("Apenas ficheiros no formato .OBJ são suportados.");
+                alert("Only .OBJ files are supported.");
             }
             selectedFile = null;
             if (fileInput) fileInput.value = "";
@@ -257,7 +257,7 @@
         // Feedback imediato no botão da janela inicial enquanto envia o ficheiro
         if (btnUploadNext) {
             btnUploadNext.disabled = true;
-            btnUploadNext.innerHTML = `<span>⏳ A transferir ficheiro...</span>`;
+            btnUploadNext.innerHTML = `<span>⏳ Uploading file...</span>`;
             btnUploadNext.style.opacity = "0.75";
         }
 
@@ -275,7 +275,7 @@
             const modelId = await RetopoAPI.uploadModel(fileObj);
 
             if (!modelId) {
-                throw new Error("A API não devolveu mesh_id.");
+                throw new Error("The API did not return mesh_id.");
             }
 
             window.currentActiveModelId = modelId;
@@ -295,7 +295,7 @@
             if (selectedFileInfo) selectedFileInfo.style.display = "none";
             if (dropZone) dropZone.style.display = "block";
             if (btnUploadNext) {
-                btnUploadNext.innerHTML = `<span>Seguinte</span> <span>➔</span>`;
+                btnUploadNext.innerHTML = `<span>Next</span> <span>➔</span>`;
                 btnUploadNext.disabled = true;
                 btnUploadNext.style.opacity = "0.45";
                 btnUploadNext.style.cursor = "not-allowed";
@@ -305,7 +305,7 @@
             initThreeJS(modelId, fileUrl, fileText);
 
         } catch (error) {
-            console.error("Erro no upload:", error);
+            console.error("Upload error:", error);
             if (optimizingOverlay) optimizingOverlay.classList.add("hidden");
             uploadModal.classList.remove("hidden");
             mainApp.style.filter = "blur(10px)";
@@ -313,12 +313,12 @@
 
             // Erros da API (401, 413, 415, 507...) com texto por código; erros locais com título genérico
             window.showApiError(error, error instanceof window.ApiError
-                ? { hint: error.status === 409 ? "Tente de novo daqui a pouco." : undefined }
-                : { title: "Erro no Upload" });
+                ? { hint: error.status === 409 ? "Try again shortly." : undefined }
+                : { title: "Upload Error" });
 
             if (selectedFileInfo) selectedFileInfo.style.display = "flex";
             if (btnUploadNext) {
-                btnUploadNext.innerHTML = `<span>Seguinte</span> <span>➔</span>`;
+                btnUploadNext.innerHTML = `<span>Next</span> <span>➔</span>`;
                 btnUploadNext.disabled = false;
                 btnUploadNext.style.opacity = "1";
             }
@@ -582,7 +582,7 @@
                 }
             }
             if (invalidFaces.length > 0) {
-                console.warn(`[Mesh] ${invalidFaces.length} face(s) inválida(s) (auto-intersetadas ou degeneradas), desenhadas como estão no OBJ:`, invalidFaces.slice(0, 20));
+                console.warn(`[Mesh] ${invalidFaces.length} invalid face(s) (self-intersecting or degenerate), rendered as defined in the OBJ:`, invalidFaces.slice(0, 20));
             }
 
             const geo = new THREE.BufferGeometry();
@@ -723,7 +723,7 @@
                         geo.computeVertexNormals();
                     }
                 } catch (err) {
-                    console.warn("[Init] Erro ao parsear OBJ inicial:", err);
+                    console.warn("[Init] Error parsing initial OBJ:", err);
                 }
             }
             if (!geo) {
@@ -816,7 +816,7 @@
                             geo.userData.scale
                         );
                     } catch (e) {
-                        console.warn("[Edges] Erro ao extrair arestas reais do OBJ:", e.message);
+                        console.warn("[Edges] Error extracting mesh edges from OBJ:", e.message);
                     }
                 }
                 // Fallback automático com EdgesGeometry (15 graus) para suprimir diagonais coplanares de quads
@@ -934,12 +934,12 @@
                 if (isGNNHeatmapActive) {
                     sideBtnHeatmap.classList.remove("btn-outline");
                     sideBtnHeatmap.classList.add("btn-primary");
-                    sideBtnHeatmap.innerHTML = "<span>🔥 Desativar Heatmap</span>";
+                    sideBtnHeatmap.innerHTML = "<span>🔥 Disable Heatmap</span>";
                     sideBtnHeatmap.style.boxShadow = "0 0 12px rgba(56, 189, 248, 0.4)";
                 } else {
                     sideBtnHeatmap.classList.remove("btn-primary");
                     sideBtnHeatmap.classList.add("btn-outline");
-                    sideBtnHeatmap.innerHTML = "<span>🔥 Ativar Heatmap GNN</span>";
+                    sideBtnHeatmap.innerHTML = "<span>🔥 Enable GNN Heatmap</span>";
                     sideBtnHeatmap.style.boxShadow = "none";
                 }
             }
@@ -950,8 +950,8 @@
                         qaLegendTitle.style.display = "block";
                         qaLegendTitle.textContent = "GNN Feature Saliency";
                     }
-                    qaLegendMin.textContent = "0.0 (Baixa / Dispensável)";
-                    qaLegendMax.textContent = "1.0 (Alta / Crítico)";
+                    qaLegendMin.textContent = "0.0 (Low / Noncritical)";
+                    qaLegendMax.textContent = "1.0 (High / Critical)";
                     const grad = document.getElementById("qa-legend-gradient");
                     if (grad) grad.style.background = "linear-gradient(90deg, #3b82f6 0%, #eab308 50%, #ef4444 100%)";
                     qaLegend.style.display = "flex";
@@ -1115,7 +1115,7 @@
                     text = await RetopoAPI.downloadQuadMesh(modelId);
                     isQuad = true;
                 } catch (err) {
-                    console.warn("[Main] Malha final em quads indisponível; a usar os triângulos do RL:", err.message);
+                    console.warn("[Main] Final quad mesh unavailable; using RL triangles:", err.message);
                 }
             }
             if (!text || !text.includes("v ")) {
@@ -1172,7 +1172,7 @@
                 try {
                     generating = applySnapshotStatuses(await RetopoAPI.getRLSnapshots(modelId));
                 } catch (err) {
-                    console.warn("[Snapshots] Erro ao consultar o estado:", err.message);
+                    console.warn("[Snapshots] Error fetching status:", err.message);
                 }
                 if (snapshotPollModel !== modelId) return;
                 if (generating) snapshotPollTimer = setTimeout(tick, SNAPSHOT_POLL_MS);
@@ -1188,7 +1188,7 @@
                 if (text && text.includes("v ")) return { text, isQuad: true };
             } catch (err) {
                 if (err?.status !== 404 && err?.status !== 409) {
-                    console.warn(`[Snapshot] Quads do snapshot ${dissolves} indisponíveis:`, err.message);
+                    console.warn(`[Snapshot] Quads unavailable for snapshot ${dissolves}:`, err.message);
                 }
             }
             const snapData = await RetopoAPI.getRLSnapshot(currentModelId, dissolves);
@@ -1235,9 +1235,9 @@
                     const stats = computeObjStats(text);
                     realStats.high.verts = stats.verts;
                     realStats.high.faces = stats.faces;
-                    if (origFacesVal) origFacesVal.textContent = stats.faces.toLocaleString();
-                    if (origVertsVal) origVertsVal.textContent = stats.verts.toLocaleString();
-                    if (origEdgesVal) origEdgesVal.textContent = Math.round(stats.faces * 1.5).toLocaleString();
+                    if (origFacesVal) origFacesVal.textContent = stats.faces.toLocaleString("en-US");
+                    if (origVertsVal) origVertsVal.textContent = stats.verts.toLocaleString("en-US");
+                    if (origEdgesVal) origEdgesVal.textContent = Math.round(stats.faces * 1.5).toLocaleString("en-US");
 
                     if (mesh.geometry === oldGeo) {
                         mesh.geometry = highPolyGeo;
@@ -1252,7 +1252,7 @@
                     }
                     return true;
                 } catch (err) {
-                    console.warn("[High] Malha limpa indisponível; a manter o ficheiro enviado:", err.message);
+                    console.warn("[High] Cleaned mesh unavailable; keeping the uploaded file:", err.message);
                     return false;
                 } finally {
                     cleanHighPromise = null;
@@ -1273,7 +1273,7 @@
             const value = document.getElementById("side-final-faces");
             const label = document.getElementById("side-comp-faces-label");
             const isSnap = faces === null || faces === undefined;
-            if (label) label.textContent = isSnap ? "Faces (Antes ➔ Depois):" : "Faces do RL (Antes ➔ Depois):";
+            if (label) label.textContent = isSnap ? "Faces (Before ➔ After):" : "RL Faces (Before ➔ After):";
             if (!row || !value) return;
             faces = Number(faces);
             before = Number(before);
@@ -1282,13 +1282,13 @@
                 return;
             }
             const total = before > 0 ? (1 - faces / before) * 100 : null;
-            value.textContent = `${faces.toLocaleString()} faces${total === null ? "" : ` (−${total.toFixed(1)}%)`}`;
+            value.textContent = `${faces.toLocaleString("en-US")} faces${total === null ? "" : ` (−${total.toFixed(1)}%)`}`;
             row.style.display = "flex";
         }
 
         function updateFloatingStats(verts, tris) {
-            if (valVerts) valVerts.textContent = (verts || 0).toLocaleString();
-            if (valTris) valTris.textContent = (tris || 0).toLocaleString();
+            if (valVerts) valVerts.textContent = (verts || 0).toLocaleString("en-US");
+            if (valTris) valTris.textContent = (tris || 0).toLocaleString("en-US");
         }
 
         function resetSidebarAndReports(newObjText) {
@@ -1301,27 +1301,27 @@
             updateFloatingStats(realStats.high.verts, realStats.high.faces);
 
             // Estatísticas da Malha Original
-            if (origFacesVal) origFacesVal.textContent = realStats.high.faces.toLocaleString();
-            if (origVertsVal) origVertsVal.textContent = realStats.high.verts.toLocaleString();
-            if (origEdgesVal) origEdgesVal.textContent = Math.round(realStats.high.faces * 1.5).toLocaleString();
+            if (origFacesVal) origFacesVal.textContent = realStats.high.faces.toLocaleString("en-US");
+            if (origVertsVal) origVertsVal.textContent = realStats.high.verts.toLocaleString("en-US");
+            if (origEdgesVal) origEdgesVal.textContent = Math.round(realStats.high.faces * 1.5).toLocaleString("en-US");
             if (origWatertightVal) origWatertightVal.textContent = "--";
             if (origManifoldVal) origManifoldVal.textContent = "--";
             if (origBoundaryVal) origBoundaryVal.textContent = "--";
             if (sideOrigStepsVal) sideOrigStepsVal.textContent = "--"; // definido pelo modelo RL (progress.total)
 
             // Comparativos RL
-            if (sideCompFacesBefore) sideCompFacesBefore.textContent = realStats.high.faces.toLocaleString();
-            if (sideCompFacesAfter) sideCompFacesAfter.textContent = "⏳ A otimizar...";
+            if (sideCompFacesBefore) sideCompFacesBefore.textContent = realStats.high.faces.toLocaleString("en-US");
+            if (sideCompFacesAfter) sideCompFacesAfter.textContent = "⏳ Optimizing...";
             if (sideRLEfficiency) sideRLEfficiency.textContent = "--%";
 
             if (sideHighInfo) {
-                sideHighInfo.textContent = `${realStats.high.faces.toLocaleString()} faces / ${realStats.high.verts.toLocaleString()} vértices`;
+                sideHighInfo.textContent = `${realStats.high.faces.toLocaleString("en-US")} faces / ${realStats.high.verts.toLocaleString("en-US")} vertices`;
             }
             if (sideLowInfo) {
-                sideLowInfo.textContent = "⏳ A otimizar...";
+                sideLowInfo.textContent = "⏳ Optimizing...";
             }
             if (sideReduction) {
-                sideReduction.textContent = "A calcular...";
+                sideReduction.textContent = "Computing...";
             }
             if (sideDissolves) {
                 sideDissolves.textContent = "0";
@@ -1336,7 +1336,7 @@
                 sideRlPct.textContent = "0%";
             }
             if (sideGnnVerts) {
-                sideGnnVerts.textContent = realStats.high.verts.toLocaleString();
+                sideGnnVerts.textContent = realStats.high.verts.toLocaleString("en-US");
             }
             if (sideGnnAvgScore) {
                 sideGnnAvgScore.textContent = "--";
@@ -1372,11 +1372,11 @@
                 sideGnnBarLow.style.width = "33%";
             }
             if (sideGnnBadge) {
-                sideGnnBadge.textContent = "IA / EGNN";
+                sideGnnBadge.textContent = "AI / EGNN";
             }
             if (rlStatusBadge) {
                 rlStatusBadge.className = "status-badge working";
-                rlStatusBadge.textContent = "A iniciar novo modelo...";
+                rlStatusBadge.textContent = "Initializing new model...";
             }
 
             // Repor Botões de Seleção de Malha e Modos Visuais
@@ -1385,7 +1385,7 @@
             btnLow.disabled = true;
             btnLow.style.opacity = "0.45";
             btnLow.style.cursor = "not-allowed";
-            btnLow.innerText = "🔒 A Otimizar...";
+            btnLow.innerText = "🔒 Optimizing...";
             btnLow.style.boxShadow = "none";
 
             if (btnSnapPoly) {
@@ -1448,7 +1448,7 @@
             if (repSnapshots) repSnapshots.textContent = "0";
             const repRewardReset = document.getElementById("rep-reward");
             if (repRewardReset) repRewardReset.textContent = "--";
-            if (actionLogCount) actionLogCount.textContent = "0 acções";
+            if (actionLogCount) actionLogCount.textContent = "0 actions";
 
             const countAllEdges = document.getElementById("filter-all-edges-count");
             const countAcceptedEdges = document.getElementById("filter-accepted-edges-count");
@@ -1458,10 +1458,10 @@
             if (countRejectedEdges) countRejectedEdges.textContent = "0";
 
             if (snapshotsList) {
-                snapshotsList.innerHTML = `<div class="action-log-empty"><span>⏳ A aguardar decimação RL para gerar snapshots...</span></div>`;
+                snapshotsList.innerHTML = `<div class="action-log-empty"><span>⏳ Waiting for RL decimation to generate snapshots...</span></div>`;
             }
             if (actionLogBody) {
-                actionLogBody.innerHTML = `<div class="action-log-empty"><span>⏳ Aguarda o início da simulação RL...</span></div>`;
+                actionLogBody.innerHTML = `<div class="action-log-empty"><span>⏳ Waiting for RL execution to start...</span></div>`;
             }
 
             // Reset completo do DSS
@@ -1517,7 +1517,7 @@
             resetSidebarAndReports(newRawObjText);
 
             // 3. Iniciar cálculo GNN em background e decimação RL para o novo modelo
-            ensureGNNHeatmap().catch(err => console.warn("[GNN Auto] Erro no cálculo automático:", err));
+            ensureGNNHeatmap().catch(err => console.warn("[GNN Auto] Automatic computation failed:", err));
             runRLDecimation();
         }
 
@@ -1556,32 +1556,32 @@
 
         // Atualizar estatísticas iniciais reais do High Poly e preencher painel lateral
         updateFloatingStats(realStats.high.verts, realStats.high.faces);
-        if (origFacesVal) origFacesVal.textContent = realStats.high.faces.toLocaleString();
-        if (origVertsVal) origVertsVal.textContent = realStats.high.verts.toLocaleString();
-        if (origEdgesVal) origEdgesVal.textContent = Math.round(realStats.high.faces * 1.5).toLocaleString();
+        if (origFacesVal) origFacesVal.textContent = realStats.high.faces.toLocaleString("en-US");
+        if (origVertsVal) origVertsVal.textContent = realStats.high.verts.toLocaleString("en-US");
+        if (origEdgesVal) origEdgesVal.textContent = Math.round(realStats.high.faces * 1.5).toLocaleString("en-US");
         if (origWatertightVal) origWatertightVal.textContent = "--";
         if (origManifoldVal) origManifoldVal.textContent = "--";
         if (origBoundaryVal) origBoundaryVal.textContent = "--";
         if (sideOrigStepsVal) sideOrigStepsVal.textContent = "--"; // definido pelo modelo RL (progress.total)
-        if (sideCompFacesBefore) sideCompFacesBefore.textContent = realStats.high.faces.toLocaleString();
-        if (sideCompFacesAfter) sideCompFacesAfter.textContent = "⏳ A otimizar...";
+        if (sideCompFacesBefore) sideCompFacesBefore.textContent = realStats.high.faces.toLocaleString("en-US");
+        if (sideCompFacesAfter) sideCompFacesAfter.textContent = "⏳ Optimizing...";
         if (sideRLEfficiency) sideRLEfficiency.textContent = "--%";
 
         if (sideHighInfo) {
-            sideHighInfo.textContent = `${realStats.high.faces.toLocaleString()} faces / ${realStats.high.verts.toLocaleString()} vértices`;
+            sideHighInfo.textContent = `${realStats.high.faces.toLocaleString("en-US")} faces / ${realStats.high.verts.toLocaleString("en-US")} vertices`;
         }
         if (sideGnnVerts) {
-            sideGnnVerts.textContent = realStats.high.verts.toLocaleString();
+            sideGnnVerts.textContent = realStats.high.verts.toLocaleString("en-US");
         }
         if (sideLowInfo) {
-            sideLowInfo.textContent = "⏳ A otimizar...";
+            sideLowInfo.textContent = "⏳ Optimizing...";
         }
 
         // Inicialmente o Low Poly está em processamento
         btnLow.disabled = true;
         btnLow.style.opacity = "0.45";
         btnLow.style.cursor = "not-allowed";
-        btnLow.innerText = "🔒 A Otimizar...";
+        btnLow.innerText = "🔒 Optimizing...";
 
         // ══════════════════════════════════════════════════════
         //  CONTROLOS DE VISUALIZAÇÃO (ORIGINAL, LOW, SNAPSHOT, DSS)
@@ -1616,9 +1616,9 @@
                 const optSub = document.getElementById("side-opt-subtitle");
                 const optTag = document.getElementById("side-opt-tag");
                 const optIcon = document.getElementById("side-opt-icon");
-                if (optTitle) optTitle.textContent = "Otimizado (Low Poly)";
-                if (optSub) optSub.textContent = "Topologia Simplificada por Reinforcement Learning";
-                if (optTag) { optTag.textContent = "OTIMIZADO"; optTag.className = "badge-tag green"; }
+                if (optTitle) optTitle.textContent = "Optimized (Low Poly)";
+                if (optSub) optSub.textContent = "Topology Simplified by Reinforcement Learning";
+                if (optTag) { optTag.textContent = "OPTIMIZED"; optTag.className = "badge-tag green"; }
                 if (optIcon) optIcon.textContent = "⚡";
 
                 // Módulo A: Performance RL
@@ -1636,11 +1636,11 @@
                 }
                 if (sideCompFacesBefore) {
                     const before = realStats.low.rlFacesBefore ?? realStats.high.faces;
-                    sideCompFacesBefore.textContent = before > 0 ? before.toLocaleString() : "--";
+                    sideCompFacesBefore.textContent = before > 0 ? before.toLocaleString("en-US") : "--";
                 }
                 if (sideCompFacesAfter) {
                     const after = realStats.low.rlFacesAfter ?? realStats.low.faces;
-                    sideCompFacesAfter.textContent = after > 0 ? after.toLocaleString() : "--";
+                    sideCompFacesAfter.textContent = after > 0 ? after.toLocaleString("en-US") : "--";
                     sideCompFacesAfter.style.color = "#34d399";
                 }
                 showFinalFaces(realStats.low.isQuad ? realStats.low.faces : null, realStats.high.faces);
@@ -1651,29 +1651,29 @@
                 // Módulo B: Auditoria DSS
                 const qaTitle = document.getElementById("qa-target-title");
                 if (qaTitle) {
-                    qaTitle.textContent = "Malha Otimizada";
+                    qaTitle.textContent = "Optimized Mesh";
                     qaTitle.style.color = "#38bdf8";
                 }
                 const dssDrawerTitle = document.getElementById("dss-drawer-target-title");
-                if (dssDrawerTitle) dssDrawerTitle.textContent = "Malha Otimizada Final";
+                if (dssDrawerTitle) dssDrawerTitle.textContent = "Final Optimized Mesh";
                 if (window.MeshQA && typeof window.MeshQA.syncTargetMesh === "function") {
                     window.MeshQA.syncTargetMesh(null);
                 }
 
                 // Módulo C: Exportação
                 const sideLowLabel = document.getElementById("side-low-info-label");
-                if (sideLowLabel) sideLowLabel.textContent = "OTIMIZADO (LOW):";
+                if (sideLowLabel) sideLowLabel.textContent = "OPTIMIZED (LOW):";
                 if (sideHighInfo) {
-                    sideHighInfo.textContent = `${realStats.high.faces.toLocaleString()} faces / ${realStats.high.verts.toLocaleString()} v`;
+                    sideHighInfo.textContent = `${realStats.high.faces.toLocaleString("en-US")} faces / ${realStats.high.verts.toLocaleString("en-US")} v`;
                 }
                 if (sideLowInfo) {
                     sideLowInfo.textContent = realStats.low.faces > 0
-                        ? `${realStats.low.faces.toLocaleString()} ${realStats.low.isQuad ? "faces (quads)" : "faces"} / ${realStats.low.verts.toLocaleString()} vértices`
+                        ? `${realStats.low.faces.toLocaleString("en-US")} ${realStats.low.isQuad ? "faces (quads)" : "faces"} / ${realStats.low.verts.toLocaleString("en-US")} vertices`
                         : "--";
                     sideLowInfo.style.color = "#34d399";
                 }
                 const expBtn = document.getElementById("btn-export");
-                if (expBtn) expBtn.innerHTML = "<span>💾 Exportar Low Poly (.obj)</span>";
+                if (expBtn) expBtn.innerHTML = "<span>💾 Export Low Poly (.obj)</span>";
 
             } else if (viewMode === "snapshot") {
                 if (btnSnapPoly) btnSnapPoly.classList.add("active");
@@ -1693,8 +1693,8 @@
                 const optSub = document.getElementById("side-opt-subtitle");
                 const optTag = document.getElementById("side-opt-tag");
                 const optIcon = document.getElementById("side-opt-icon");
-                if (optTitle) optTitle.textContent = `${snapNumDisplay} (${snapDiss} junções)`;
-                if (optSub) optSub.textContent = `Marco Intermédio da Execução RL • ${snapFaces ? snapFaces.toLocaleString() : "--"} Faces`;
+                if (optTitle) optTitle.textContent = `${snapNumDisplay} (${snapDiss} merges)`;
+                if (optSub) optSub.textContent = `Intermediate RL Checkpoint • ${snapFaces ? snapFaces.toLocaleString("en-US") : "--"} Faces`;
                 if (optTag) { optTag.textContent = currentSnapIndex ? `SNAPSHOT #${currentSnapIndex}` : "SNAPSHOT"; optTag.className = "badge-tag purple"; }
                 if (optIcon) optIcon.textContent = "📸";
 
@@ -1715,10 +1715,10 @@
                     sideSteps.textContent = currentSnapStep || snapDiss || "--";
                 }
                 if (sideCompFacesBefore) {
-                    sideCompFacesBefore.textContent = realStats.high.faces > 0 ? realStats.high.faces.toLocaleString() : "--";
+                    sideCompFacesBefore.textContent = realStats.high.faces > 0 ? realStats.high.faces.toLocaleString("en-US") : "--";
                 }
                 if (sideCompFacesAfter) {
-                    sideCompFacesAfter.textContent = snapFaces > 0 ? snapFaces.toLocaleString() : "--";
+                    sideCompFacesAfter.textContent = snapFaces > 0 ? snapFaces.toLocaleString("en-US") : "--";
                     sideCompFacesAfter.style.color = "#c084fc";
                 }
                 showFinalFaces(null);
@@ -1727,9 +1727,9 @@
                         sideRLEfficiency.textContent = currentSnapEfficiency;
                     } else if (currentSnapStep && currentSnapDissolves) {
                         const eff = Math.min(100, Math.round((currentSnapDissolves / currentSnapStep) * 100));
-                        sideRLEfficiency.textContent = `${eff}% aceites`;
+                        sideRLEfficiency.textContent = `${eff}% accepted`;
                     } else {
-                        sideRLEfficiency.textContent = "Intermédio";
+                        sideRLEfficiency.textContent = "Intermediate";
                     }
                 }
 
@@ -1740,7 +1740,7 @@
                     qaTitle.style.color = "#c084fc";
                 }
                 const dssDrawerTitle = document.getElementById("dss-drawer-target-title");
-                if (dssDrawerTitle) dssDrawerTitle.textContent = `${snapNumDisplay} (${snapDiss} junções)`;
+                if (dssDrawerTitle) dssDrawerTitle.textContent = `${snapNumDisplay} (${snapDiss} merges)`;
                 if (window.MeshQA && typeof window.MeshQA.syncTargetMesh === "function") {
                     window.MeshQA.syncTargetMesh(currentSnapDissolves);
                 }
@@ -1749,16 +1749,16 @@
                 const sideLowLabel = document.getElementById("side-low-info-label");
                 if (sideLowLabel) sideLowLabel.textContent = currentSnapIndex ? `SNAPSHOT (#${currentSnapIndex}):` : `SNAPSHOT (#${snapDiss}):`;
                 if (sideHighInfo) {
-                    sideHighInfo.textContent = `${realStats.high.faces.toLocaleString()} faces / ${realStats.high.verts.toLocaleString()} v`;
+                    sideHighInfo.textContent = `${realStats.high.faces.toLocaleString("en-US")} faces / ${realStats.high.verts.toLocaleString("en-US")} v`;
                 }
                 if (sideLowInfo) {
                     sideLowInfo.textContent = snapFaces > 0
-                        ? `${snapFaces.toLocaleString()} faces / ${snapVerts.toLocaleString()} vértices`
+                        ? `${snapFaces.toLocaleString("en-US")} faces / ${snapVerts.toLocaleString("en-US")} vertices`
                         : "--";
                     sideLowInfo.style.color = "#c084fc";
                 }
                 const expBtn = document.getElementById("btn-export");
-                if (expBtn) expBtn.innerHTML = `<span>💾 Descarregar ${snapNumDisplay} (.obj)</span>`;
+                if (expBtn) expBtn.innerHTML = `<span>💾 Download ${snapNumDisplay} (.obj)</span>`;
 
             } else if (viewMode === "dss") {
                 if (contextHigh) contextHigh.style.setProperty("display", "none", "important");
@@ -1783,7 +1783,7 @@
                 updateSurfaceMaterial();
                 syncVisualOverlays();
             } catch (err) {
-                console.warn("[btnHigh] Erro Three.js:", err);
+                console.warn("[btnHigh] Three.js error:", err);
             }
 
             activeView = "high";
@@ -1791,7 +1791,7 @@
             updateFloatingStats(realStats.high.verts, realStats.high.faces);
             if (rlStatusBadge) {
                 rlStatusBadge.className = "status-badge online";
-                rlStatusBadge.textContent = "Visualizando: Original (High Poly)";
+                rlStatusBadge.textContent = "Viewing: Original (High Poly)";
             }
         });
 
@@ -1799,7 +1799,7 @@
             if (btnLow.disabled || !lowPolyGeo) {
                 if (rlStatusBadge) {
                     rlStatusBadge.className = "status-badge working";
-                    rlStatusBadge.textContent = "⏳ RL a decorrer... A malha otimizada estará disponível em instantes";
+                    rlStatusBadge.textContent = "⏳ RL running... The optimized mesh will be available when processing completes";
                 }
                 return;
             }
@@ -1826,7 +1826,7 @@
                 updateSurfaceMaterial();
                 syncVisualOverlays();
             } catch (err) {
-                console.warn("[btnLow] Erro Three.js:", err);
+                console.warn("[btnLow] Three.js error:", err);
             }
 
             activeView = "low";
@@ -1834,7 +1834,7 @@
             updateFloatingStats(realStats.low.verts, realStats.low.faces);
             if (rlStatusBadge) {
                 rlStatusBadge.className = "status-badge online";
-                rlStatusBadge.textContent = "Visualizando: Otimizado (Low Poly)";
+                rlStatusBadge.textContent = "Viewing: Optimized (Low Poly)";
             }
         });
 
@@ -1868,7 +1868,7 @@
                     updateSurfaceMaterial();
                     syncVisualOverlays();
                 } catch (err) {
-                    console.warn("[btnSnapPoly] Erro Three.js:", err);
+                    console.warn("[btnSnapPoly] Three.js error:", err);
                 }
 
                 activeView = "snapshot";
@@ -1878,7 +1878,7 @@
                 }
                 if (rlStatusBadge) {
                     rlStatusBadge.className = "status-badge online";
-                    rlStatusBadge.textContent = `Visualizando: ${btnSnapPoly.textContent}`;
+                    rlStatusBadge.textContent = `Viewing: ${btnSnapPoly.textContent}`;
                 }
             });
         }
@@ -2152,7 +2152,7 @@
                     }
 
                     if (scoreEntries.length === 0) {
-                        throw new Error("CSV de scores sem entradas válidas");
+                        throw new Error("Score CSV contains no valid entries");
                     }
 
                     const totalParsed = scoreEntries.length || 1;
@@ -2166,26 +2166,26 @@
                     createHeatmapColors(scoreEntries);
                     gnnLoaded = true;
 
-                    if (sideGnnVerts) sideGnnVerts.textContent = totalParsed.toLocaleString();
+                    if (sideGnnVerts) sideGnnVerts.textContent = totalParsed.toLocaleString("en-US");
                     if (sideGnnAvgScore) sideGnnAvgScore.textContent = avgScore;
-                    if (sideGnnCrit) sideGnnCrit.textContent = criticalCount.toLocaleString();
+                    if (sideGnnCrit) sideGnnCrit.textContent = criticalCount.toLocaleString("en-US");
                     if (sideGnnCritPct) sideGnnCritPct.textContent = `${critPct}%`;
-                    if (sideGnnDisp) sideGnnDisp.textContent = dispensableCount.toLocaleString();
+                    if (sideGnnDisp) sideGnnDisp.textContent = dispensableCount.toLocaleString("en-US");
                     if (sideGnnDispPct) sideGnnDispPct.textContent = `${dispPct}%`;
-                    if (sideGnnDistHigh) sideGnnDistHigh.textContent = `${highCount.toLocaleString()} (${((highCount / totalParsed) * 100).toFixed(0)}%)`;
-                    if (sideGnnDistMid) sideGnnDistMid.textContent = `${midCount.toLocaleString()} (${((midCount / totalParsed) * 100).toFixed(0)}%)`;
-                    if (sideGnnDistLow) sideGnnDistLow.textContent = `${lowCount.toLocaleString()} (${((lowCount / totalParsed) * 100).toFixed(0)}%)`;
+                    if (sideGnnDistHigh) sideGnnDistHigh.textContent = `${highCount.toLocaleString("en-US")} (${((highCount / totalParsed) * 100).toFixed(0)}%)`;
+                    if (sideGnnDistMid) sideGnnDistMid.textContent = `${midCount.toLocaleString("en-US")} (${((midCount / totalParsed) * 100).toFixed(0)}%)`;
+                    if (sideGnnDistLow) sideGnnDistLow.textContent = `${lowCount.toLocaleString("en-US")} (${((lowCount / totalParsed) * 100).toFixed(0)}%)`;
                     if (sideGnnBarHigh) sideGnnBarHigh.style.width = `${highPct}%`;
                     if (sideGnnBarMid) sideGnnBarMid.style.width = `${midPct}%`;
                     if (sideGnnBarLow) sideGnnBarLow.style.width = `${lowPct}%`;
-                    if (sideGnnBadge) sideGnnBadge.textContent = "EGNN • Concluído";
+                    if (sideGnnBadge) sideGnnBadge.textContent = "EGNN • Complete";
 
                 } catch (err) {
-                    console.warn("[GNN] Falha na API GNN:", err.message);
+                    console.warn("[GNN] GNN API failed:", err.message);
                     gnnLastError = err;
                     gnnLoaded = false;
                     gnnColorsArray = null;
-                    if (sideGnnBadge) sideGnnBadge.textContent = "GNN • Indisponível";
+                    if (sideGnnBadge) sideGnnBadge.textContent = "GNN • Unavailable";
                 } finally {
                     gnnPromise = null;
                 }
@@ -2197,7 +2197,7 @@
         // Iniciar cálculo automático da GNN em segundo plano logo no carregamento
         if (currentModelId) {
             ensureGNNHeatmap().catch((err) => {
-                console.warn("[GNN Auto] Erro no cálculo automático:", err);
+                console.warn("[GNN Auto] Automatic computation failed:", err);
             });
         }
 
@@ -2212,7 +2212,7 @@
                 if (willBeActive) {
                     if (rlStatusBadge) {
                         rlStatusBadge.className = "status-badge online";
-                        rlStatusBadge.textContent = "GNN: A aplicar Heatmap...";
+                        rlStatusBadge.textContent = "GNN: Applying Heatmap...";
                     }
                     if (!gnnLoaded || !gnnColorsArray) {
                         await ensureGNNHeatmap();
@@ -2221,14 +2221,14 @@
                         const why = gnnLastError ? window.describeApiError(gnnLastError) : null;
                         if (window.ErrorModal?.show) {
                             window.ErrorModal.show({
-                                title: "Heatmap GNN Indisponível",
-                                message: "Não foi possível carregar as pontuações da rede GNN para esta malha.",
+                                title: "GNN Heatmap Unavailable",
+                                message: "Could not load GNN scores for this mesh.",
                                 errors: why ? [`${why.short}: ${why.detail}`] : [],
                                 hint: why?.hint || undefined,
-                                buttonText: "Entendido"
+                                buttonText: "Got It"
                             });
                         } else {
-                            alert("Heatmap GNN indisponível.");
+                            alert("GNN heatmap unavailable.");
                         }
                         return;
                     }
@@ -2236,7 +2236,7 @@
                     applyHeatmapToMesh();
                     if (rlStatusBadge) {
                         rlStatusBadge.className = "status-badge online";
-                        rlStatusBadge.textContent = "GNN: Heatmap Aplicado";
+                        rlStatusBadge.textContent = "GNN: Heatmap Applied";
                     }
                 } else {
                     setGNNHeatmapActive(false);
@@ -2245,7 +2245,7 @@
                     updateSurfaceMaterial();
                     if (rlStatusBadge) {
                         rlStatusBadge.className = "status-badge online";
-                        rlStatusBadge.textContent = "Visualizando: Original (High Poly)";
+                        rlStatusBadge.textContent = "Viewing: Original (High Poly)";
                     }
                 }
             });
@@ -2271,30 +2271,30 @@
             }
 
             if (sideLowInfo) {
-                sideLowInfo.textContent = "⏳ A otimizar...";
+                sideLowInfo.textContent = "⏳ Optimizing...";
             }
             if (sideReduction) {
-                sideReduction.textContent = "A calcular...";
+                sideReduction.textContent = "Computing...";
             }
 
             btnLow.disabled = true;
             btnLow.style.opacity = "0.45";
             btnLow.style.cursor = "not-allowed";
-            btnLow.innerText = "🔒 A Otimizar...";
+            btnLow.innerText = "🔒 Optimizing...";
 
             // Ativar o overlay transparente com a barra de progresso única sobre a cena 3D
             if (optimizingOverlay) {
                 optimizingOverlay.classList.remove("hidden");
-                if (optTitle) optTitle.textContent = "A Otimizar Malha...";
-                if (optSubtitle) optSubtitle.textContent = "O agente RL está a simplificar a geometria preservando a silhueta.";
-                if (optStepLabel) optStepLabel.textContent = "A iniciar agente RL...";
+                if (optTitle) optTitle.textContent = "Optimizing Mesh...";
+                if (optSubtitle) optSubtitle.textContent = "The RL agent is simplifying the geometry while preserving the silhouette.";
+                if (optStepLabel) optStepLabel.textContent = "Starting RL agent...";
                 if (optPctLabel) optPctLabel.textContent = "0%";
                 if (optProgressBar) optProgressBar.style.width = "0%";
             }
 
             if (rlStatusBadge) {
                 rlStatusBadge.className = "status-badge working";
-                rlStatusBadge.textContent = "RL: A Otimizar...";
+                rlStatusBadge.textContent = "RL: Optimizing...";
             }
 
             // Progresso real do job RL (GET /v1/rl/simplify/{id}/status):
@@ -2312,19 +2312,19 @@
                 if (!isRLRunning || !job) return;
                 const p = job.progress;
                 if (job.status === "queued" || !p) {
-                    setOptProgress(0, job.status === "queued" ? "Em fila no servidor..." : "A iniciar agente RL...");
+                    setOptProgress(0, job.status === "queued" ? "Queued on server..." : "Starting RL agent...");
                     return;
                 }
                 const percent = typeof p.percent === "number" ? p.percent : 0;
                 if (p.stage === "simplifying") {
                     setOptProgress(
                         percent * 0.9,
-                        `A simplificar: passo ${Number(p.current || 0).toLocaleString()} de ${Number(p.total || 0).toLocaleString()}`
+                        `Simplifying: step ${Number(p.current || 0).toLocaleString("en-US")} of ${Number(p.total || 0).toLocaleString("en-US")}`
                     );
                     if (sideSteps) sideSteps.textContent = p.current ?? "--";
-                    if (sideOrigStepsVal && p.total) sideOrigStepsVal.textContent = `${Number(p.total).toLocaleString()} iterações`;
+                    if (sideOrigStepsVal && p.total) sideOrigStepsVal.textContent = `${Number(p.total).toLocaleString("en-US")} iterations`;
                 } else if (p.stage === "quad") {
-                    setOptProgress(90 + percent * 0.1, "A converter o resultado em quads...");
+                    setOptProgress(90 + percent * 0.1, "Converting result to quads...");
                 }
             };
 
@@ -2348,11 +2348,11 @@
                         ? simplifyResult.accepted_dissolves
                         : (parseInt(sideDissolves?.textContent, 10) || 0);
 
-                    setOptProgress(100, "A carregar a malha otimizada...");
+                    setOptProgress(100, "Loading optimized mesh...");
 
                     // O quad final falhou: o RL fica "done" na mesma; mostra-se o resultado do RL e avisa-se.
                     const quadError = simplifyResult?.quad?.status === "failed" || simplifyResult?.quad?.error
-                        ? (simplifyResult.quad.error || "Erro desconhecido na conversão em quads.")
+                        ? (simplifyResult.quad.error || "Unknown quad conversion error.")
                         : null;
 
                     if (sideDissolves) {
@@ -2384,7 +2384,7 @@
                             }
                         }
                     } catch (err) {
-                        console.warn("[Main] Não foi possível carregar o modelo Low Poly da API:", err.message);
+                        console.warn("[Main] Could not load the low-poly model from the API:", err.message);
                     }
 
                     // Malha mostrada (quads, ou triângulos do RL se o quad falhou)
@@ -2402,23 +2402,23 @@
                     realStats.low.rlFacesAfter = typeof rlFacesAfter === "number" ? rlFacesAfter : null;
                     realStats.low.isQuad = finalMeshIsQuad;
 
-                    if (sideCompFacesBefore) sideCompFacesBefore.textContent = Number(rlFacesBefore || 0).toLocaleString();
+                    if (sideCompFacesBefore) sideCompFacesBefore.textContent = Number(rlFacesBefore || 0).toLocaleString("en-US");
                     showFinalFaces(finalMeshIsQuad ? finalFaces : null, rlFacesBefore);
                     if (sideCompFacesAfter) {
-                        sideCompFacesAfter.textContent = typeof rlFacesAfter === "number" ? rlFacesAfter.toLocaleString() : "--";
+                        sideCompFacesAfter.textContent = typeof rlFacesAfter === "number" ? rlFacesAfter.toLocaleString("en-US") : "--";
                     }
                     if (sideRLEfficiency) {
                         const totalSteps = simplifyResult?.steps || 0;
                         const eff = totalSteps ? Math.min(100, Math.round(((acceptedDissolves || 0) / totalSteps) * 100)) : 0;
-                        sideRLEfficiency.textContent = `${eff}% aceites`;
-                        realStats.low.efficiencyText = `${eff}% aceites`;
+                        sideRLEfficiency.textContent = `${eff}% accepted`;
+                        realStats.low.efficiencyText = `${eff}% accepted`;
                     }
 
                     if (sideLowInfo) {
                         if (typeof finalFaces === "number" && typeof finalVerts === "number") {
-                            sideLowInfo.textContent = `${finalFaces.toLocaleString()} ${finalMeshIsQuad ? "faces (quads)" : "faces (triângulos)"} / ${finalVerts.toLocaleString()} vértices`;
+                            sideLowInfo.textContent = `${finalFaces.toLocaleString("en-US")} ${finalMeshIsQuad ? "faces (quads)" : "faces (triangles)"} / ${finalVerts.toLocaleString("en-US")} vertices`;
                         } else {
-                            sideLowInfo.textContent = "Geometria otimizada não disponível";
+                            sideLowInfo.textContent = "Optimized geometry unavailable";
                         }
                     }
 
@@ -2441,8 +2441,8 @@
 
                     if (optProgressBar) optProgressBar.style.width = "100%";
                     if (optPctLabel) optPctLabel.textContent = "100%";
-                    if (optTitle) optTitle.textContent = "Otimização Concluída!";
-                    if (optStepLabel) optStepLabel.textContent = "Malha otimizada pronta";
+                    if (optTitle) optTitle.textContent = "Optimization Complete!";
+                    if (optStepLabel) optStepLabel.textContent = "Optimized mesh ready";
 
                     // Suavemente recolhe o overlay transparente para revelar a malha 3D
                     setTimeout(() => {
@@ -2451,15 +2451,15 @@
 
                     if (rlStatusBadge) {
                         rlStatusBadge.className = quadError ? "status-badge working" : "status-badge online";
-                        rlStatusBadge.textContent = quadError ? "RL: Concluído (quad falhou)" : "RL: Decimação Concluída";
+                        rlStatusBadge.textContent = quadError ? "RL: Complete (quad conversion failed)" : "RL: Decimation Complete";
                     }
 
                     if (quadError && window.ErrorModal?.show) {
                         window.ErrorModal.show({
-                            title: "Conversão em Quads Falhou",
-                            message: "A simplificação RL terminou, mas a conversão do resultado em quads falhou. É apresentado o resultado do RL em triângulos.",
+                            title: "Quad Conversion Failed",
+                            message: "RL simplification completed, but quad conversion failed. The triangulated RL result is displayed.",
                             errors: [quadError],
-                            buttonText: "Entendido"
+                            buttonText: "Got It"
                         });
                     }
 
@@ -2467,13 +2467,13 @@
                         btnLow.disabled = true;
                         btnLow.style.opacity = "0.45";
                         btnLow.style.cursor = "not-allowed";
-                        btnLow.innerText = "⚠️ Otimizado Indisponível";
-                        if (sideLowInfo) sideLowInfo.textContent = "Geometria otimizada não disponível";
+                        btnLow.innerText = "⚠️ Optimized Mesh Unavailable";
+                        if (sideLowInfo) sideLowInfo.textContent = "Optimized geometry unavailable";
                     } else {
                         btnLow.disabled = false;
                         btnLow.style.opacity = "1";
                         btnLow.style.cursor = "pointer";
-                        btnLow.innerText = "⚡ Otimizado (Low)";
+                        btnLow.innerText = "⚡ Optimized (Low)";
                         btnLow.style.boxShadow = "";
 
                         // Apresentar automaticamente a malha otimizada ao utilizador!
@@ -2486,8 +2486,8 @@
                     btnLow.disabled = false;
                     btnLow.style.opacity = "1";
                     btnLow.style.cursor = "pointer";
-                    btnLow.innerText = "⚡ Otimizado (Low)";
-                    if (sideLowInfo) sideLowInfo.textContent = "Otimização não concluída";
+                    btnLow.innerText = "⚡ Optimized (Low)";
+                    if (sideLowInfo) sideLowInfo.textContent = "Optimization incomplete";
                     if (sideReduction) sideReduction.textContent = "--%";
 
                     // 409: há um quad, uma análise DSS ou outro RL a correr para esta malha.
@@ -2499,22 +2499,22 @@
                     const info = window.describeApiError(err);
                     if (rlStatusBadge) {
                         rlStatusBadge.className = isConflict ? "status-badge working" : "status-badge offline";
-                        rlStatusBadge.textContent = isConflict ? "RL: Malha ocupada" : `RL: ${isJobFailed ? "Falhou" : info.short}`;
+                        rlStatusBadge.textContent = isConflict ? "RL: Mesh busy" : `RL: ${isJobFailed ? "Failed" : info.short}`;
                     }
 
                     // 409 e JobFailed têm texto próprio do RL; os restantes códigos usam o mapa geral
                     if (isConflict) {
                         window.showApiError(err, {
-                            title: "Não é Possível Otimizar Agora",
-                            message: "Há outra operação a correr para esta malha (RL, conversão em quads ou análise DSS)."
+                            title: "Cannot Optimize Now",
+                            message: "Another operation is running for this mesh (RL, quad conversion, or DSS analysis)."
                         });
                     } else if (isJobFailed) {
                         window.showApiError(err, {
-                            title: "A Simplificação RL Falhou",
-                            message: "O servidor não conseguiu concluir a simplificação desta malha."
+                            title: "RL Simplification Failed",
+                            message: "The server could not complete simplification of this mesh."
                         });
                     } else {
-                        window.showApiError(err, { title: `Erro na Simplificação RL — ${info.title}` });
+                        window.showApiError(err, { title: `RL Simplification Error — ${info.title}` });
                     }
                 },
                 onRLProgress
@@ -2655,14 +2655,14 @@
             if (!snapshotLightbox) return;
             if (lightboxImg) lightboxImg.src = info.imgUrl || "";
             if (lightboxTag) lightboxTag.textContent = info.tag || "SNAPSHOT";
-            if (lightboxTitle) lightboxTitle.textContent = info.title || "Análise Visual da Malha";
+            if (lightboxTitle) lightboxTitle.textContent = info.title || "Visual Mesh Analysis";
 
             if (lightboxChips) {
                 lightboxChips.innerHTML = `
                     <span class="chip">🎯 Dissolves: ${info.dissolves}</span>
-                    <span class="chip">🔺 Faces: ${info.faces ? info.faces.toLocaleString() : "--"}</span>
-                    <span class="chip" style="color:#34d399;">✂️ ${info.acceptedCount || 0} Aceites</span>
-                    <span class="chip" style="color:#f87171;">⚠️ ${info.rejectedCount || 0} Rejeitadas</span>
+                    <span class="chip">🔺 Faces: ${info.faces ? info.faces.toLocaleString("en-US") : "--"}</span>
+                    <span class="chip" style="color:#34d399;">✂️ ${info.acceptedCount || 0} Accepted</span>
+                    <span class="chip" style="color:#f87171;">⚠️ ${info.rejectedCount || 0} Rejected</span>
                 `;
             }
             if (lightboxExplanation) {
@@ -2671,15 +2671,15 @@
             if (lightboxSummary) {
                 lightboxSummary.innerHTML = `
                     <div style="display:flex;justify-content:space-between;color:#cbd5e1;font-size:0.78rem;">
-                        <span>Passos avaliados:</span>
+                        <span>Evaluated Steps:</span>
                         <strong style="color:#60a5fa;">${info.totalEvaluated || 0}</strong>
                     </div>
                     <div style="display:flex;justify-content:space-between;color:#cbd5e1;font-size:0.78rem;">
-                        <span>Redução de Faces:</span>
-                        <strong style="color:#34d399;">${info.facesRemoved == null ? "--" : `-${info.facesRemoved.toLocaleString()} ${info.facesRemoved === 1 ? "face" : "faces"}`}</strong>
+                        <span>Face Reduction:</span>
+                        <strong style="color:#34d399;">${info.facesRemoved == null ? "--" : `-${info.facesRemoved.toLocaleString("en-US")} ${info.facesRemoved === 1 ? "face" : "faces"}`}</strong>
                     </div>
                     <div style="display:flex;justify-content:space-between;color:#cbd5e1;font-size:0.78rem;">
-                        <span>Rejeitados pela validação:</span>
+                        <span>Rejected by validation:</span>
                         <strong style="color:#f87171;">${info.rejectedCount || 0}</strong>
                     </div>
                 `;
@@ -2691,14 +2691,14 @@
                 } else {
                     lightboxBtnLoad.style.display = "flex";
                     if (info.isCurrent) {
-                        lightboxBtnLoad.innerHTML = `<span>⚡ Malha Otimizada Final (Já Descarregada no 3D)</span>`;
+                        lightboxBtnLoad.innerHTML = `<span>⚡ Final Optimized Mesh (Already Loaded in 3D)</span>`;
                         lightboxBtnLoad.style.background = "transparent";
                         lightboxBtnLoad.style.border = "1px dashed rgba(52,211,153,0.4)";
                         lightboxBtnLoad.style.color = "#34d399";
                         lightboxBtnLoad.style.boxShadow = "none";
                     } else {
-                        const labelText = info.snapNum ? `Snapshot #${info.snapNum}` : `no 3D`;
-                        lightboxBtnLoad.innerHTML = `<span>📥 Carregar ${labelText} no 3D</span>`;
+                        const labelText = info.snapNum ? `Snapshot #${info.snapNum}` : `Mesh`;
+                        lightboxBtnLoad.innerHTML = `<span>📥 Load ${labelText} in 3D</span>`;
                         lightboxBtnLoad.style.background = "";
                         lightboxBtnLoad.style.border = "";
                         lightboxBtnLoad.style.color = "";
@@ -2763,7 +2763,7 @@
                     cachedResults = results;
                 }
             } catch (e) {
-                console.warn("[ActionLog] Erro ao carregar dados remotos:", e.message);
+                console.warn("[ActionLog] Error loading remote data:", e.message);
             }
 
             latestActionsList = actions;
@@ -2786,7 +2786,7 @@
                     ? results.total_reward.toFixed(2)
                     : "--";
             }
-            if (actionLogCount) actionLogCount.textContent = `${actions.length} acções`;
+            if (actionLogCount) actionLogCount.textContent = `${actions.length} actions`;
 
             // Renderizar Snapshots e Histórico de Edges integrados
             const renderedCount = renderSnapshotsView(snapshots, totalDissolves, actions, totalSteps);
@@ -2818,7 +2818,7 @@
             if (displaySnaps.length === 0) {
                 const emptyDiv = document.createElement("div");
                 emptyDiv.className = "action-log-empty";
-                emptyDiv.innerHTML = `<span>⏳ Nenhum snapshot intermédio capturado pela API para esta execução.</span>`;
+                emptyDiv.innerHTML = `<span>⏳ The API captured no intermediate snapshots for this run.</span>`;
                 snapshotsList.appendChild(emptyDiv);
                 return 0;
             }
@@ -2844,65 +2844,65 @@
                 const snapNum = idx + 1;
                 const isFinalMesh = Boolean(snap && snap.is_current);
                 let tagText = `SNAPSHOT #${snapNum}`;
-                let titleText = `Snapshot #${snapNum} • ${dissolves} Dissolves (Passo ${stepNum})`;
+                let titleText = `Snapshot #${snapNum} • ${dissolves} Dissolves (Step ${stepNum})`;
 
                 if (isFinalMesh) {
-                    tagText = `ESTADO FINAL OTIMIZADO`;
-                    titleText = `Malha Otimizada Final • ${dissolves} Dissolves (Passo ${stepNum})`;
+                    tagText = `FINAL OPTIMIZED STATE`;
+                    titleText = `Final Optimized Mesh • ${dissolves} Dissolves (Step ${stepNum})`;
                 } else if (snap.is_intermediate) {
-                    tagText = `SNAPSHOT #${snapNum} (INTERMÉDIO)`;
-                    titleText = `Snapshot #${snapNum} • Progresso Intermédio (${dissolves} Dissolves)`;
+                    tagText = `SNAPSHOT #${snapNum} (INTERMEDIATE)`;
+                    titleText = `Snapshot #${snapNum} • Intermediate Progress (${dissolves} Dissolves)`;
                 }
 
                 const initialFaces = cachedResults?.initial_faces ?? (realStats.high.faces || null);
                 const facesRemoved = (typeof facesCount === "number" && initialFaces) ? Math.max(0, initialFaces - facesCount) : null;
-                const explanationText = `Até aqui, o agente fez <strong>${acceptedCount} junções</strong> de faces coplanares`
-                    + (facesRemoved !== null ? `, que removeram <strong>${facesRemoved.toLocaleString()} faces</strong>` : "")
-                    + `. Rejeitou <strong>${rejectedCount} tentativas</strong> que não passavam na validação geométrica e topológica, para preservar os contornos e a silhueta da peça.`;
+                const explanationText = `So far, the agent has performed <strong>${acceptedCount} merges</strong> of coplanar faces`
+                    + (facesRemoved !== null ? `, removing <strong>${facesRemoved.toLocaleString("en-US")} faces</strong>` : "")
+                    + `. It rejected <strong>${rejectedCount} attempts</strong> that failed geometric and topological validation to preserve mesh boundaries and silhouette.`;
 
                 card.innerHTML = `
-                    <div class="snap-img-wrapper" title="Clique para ampliar a fotografia e ver a análise detalhada">
+                    <div class="snap-img-wrapper" title="Click to enlarge the render and view detailed analysis">
                         <span class="snap-badge">${tagText}</span>
-                        <img class="snap-photo" alt="Fotografia do Snapshot #${snapNum} (${dissolves} Dissolves)" style="display:none;">
+                        <img class="snap-photo" alt="Snapshot Render #${snapNum} (${dissolves} Dissolves)" style="display:none;">
                         <div class="snap-photo-placeholder">
-                            <span>⏳ A carregar fotografia...</span>
+                            <span>⏳ Loading render...</span>
                         </div>
-                        <div class="snap-zoom-hint">🔍 Clique para ampliar</div>
+                        <div class="snap-zoom-hint">🔍 Click to enlarge</div>
                     </div>
                     <div class="snap-content">
                         <div class="snap-meta">
                             <h4>${titleText}</h4>
-                            <p class="snap-desc">Registo visual da simplificação até este ponto.</p>
+                            <p class="snap-desc">Visual record of simplification up to this point.</p>
                             <div class="snap-chips">
                                 ${isFinalMesh ? `
-                                    <span class="chip" style="font-weight:700;color:#34d399;background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.35);">⚡ Malha Final Otimizada</span>
+                                    <span class="chip" style="font-weight:700;color:#34d399;background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.35);">⚡ Final Optimized Mesh</span>
                                 ` : `
                                     <span class="chip" style="font-weight:700;color:#c084fc;background:rgba(192,132,252,0.15);border-color:rgba(192,132,252,0.35);">📸 Snapshot #${snapNum}</span>
                                 `}
                                 <span class="chip">🎯 ${dissolves} Dissolves</span>
-                                <span class="chip">🔺 ${typeof facesCount === "number" ? facesCount.toLocaleString() : facesCount} Faces</span>
-                                <span class="chip" style="color:#34d399;">✂️ ${acceptedCount} Aceites</span>
-                                <span class="chip" style="color:#f87171;">⚠️ ${rejectedCount} Rejeitadas</span>
+                                <span class="chip">🔺 ${typeof facesCount === "number" ? facesCount.toLocaleString("en-US") : facesCount} Faces</span>
+                                <span class="chip" style="color:#34d399;">✂️ ${acceptedCount} Accepted</span>
+                                <span class="chip" style="color:#f87171;">⚠️ ${rejectedCount} Rejected</span>
                             </div>
                         </div>
 
                         <!-- Explicação da Decimação das Edges -->
                         <div class="snap-edge-explanation">
-                            <h5>💡 O que o agente fez até aqui</h5>
+                            <h5>💡 Agent Actions So Far</h5>
                             <p style="margin:0;">${explanationText}</p>
                         </div>
 
                         <div class="snap-card-actions">
                             ${isFinalMesh ? `
                                 <button type="button" class="btn-load-snap-mesh btn-snap-transparent" data-dissolves="${dissolves}" style="width:100%;background:transparent;border:1px dashed rgba(52,211,153,0.4);color:#34d399;box-shadow:none;font-weight:500;padding:0.55rem 0.8rem;cursor:pointer;">
-                                    <span>⚡ Malha Otimizada Final (Já Descarregada no 3D)</span>
+                                    <span>⚡ Final Optimized Mesh (Already Loaded in 3D)</span>
                                 </button>
                             ` : `
                                 <button class="btn-load-snap-mesh" data-dissolves="${dissolves}">
-                                    <span>📥 Carregar Snapshot #${snapNum} no 3D</span>
+                                    <span>📥 Load Snapshot #${snapNum} in 3D</span>
                                 </button>
                                 <button type="button" class="btn-load-snap-mesh btn-gen-snap-quads" data-dissolves="${dissolves}" style="display:none;background:transparent;border:1px dashed rgba(192,132,252,0.5);color:#c084fc;box-shadow:none;">
-                                    <span>🔁 Tentar de novo</span>
+                                    <span>🔁 Retry</span>
                                 </button>
                             `}
                         </div>
@@ -2938,26 +2938,26 @@
                     if (status === "ready") {
                         RetopoAPI.getQuadImageBlobUrl(currentModelId, dissolves).then((blobUrl) => {
                             if (blobUrl) applyImage(blobUrl);
-                            else if (!resolvedImgUrl) placeholder.innerHTML = "<span>📷 Sem fotografia</span>";
+                            else if (!resolvedImgUrl) placeholder.innerHTML = "<span>📷 No render available</span>";
                         }).catch(() => {
-                            if (!resolvedImgUrl) placeholder.innerHTML = "<span>📷 Sem fotografia</span>";
+                            if (!resolvedImgUrl) placeholder.innerHTML = "<span>📷 No render available</span>";
                         });
                         // Se este snapshot já está aberto no 3D, trocar para a versão final dele
                         if (becameReady && activeView === "snapshot" && currentSnapDissolves === dissolves) {
                             fetchSnapshotObj(dissolves).then(({ text, isQuad }) => {
                                 if (text && isQuad) {
-                                    const effTxtNow = `${Math.min(100, Math.round((dissolves / (stepNum || 1)) * 100))}% aceites`;
+                                    const effTxtNow = `${Math.min(100, Math.round((dissolves / (stepNum || 1)) * 100))}% accepted`;
                                     loadMeshIntoViewport(text, `Snapshot #${snapNum} (${dissolves} Dissolves)`, dissolves, stepNum, effTxtNow, snapNum, true);
                                 }
                             }).catch((err) => console.warn(`[Snapshot] ${dissolves}:`, err.message));
                         }
                     } else if (status === "failed") {
                         if (!resolvedImgUrl) {
-                            placeholder.innerHTML = "<span>⚠️ Não foi possível gerar este snapshot</span>";
+                            placeholder.innerHTML = "<span>⚠️ Could not generate this snapshot</span>";
                         }
                         if (btnRetry) btnRetry.title = item?.error || "";
                     } else if (!resolvedImgUrl) {
-                        placeholder.innerHTML = "<span>⏳ A gerar snapshot…</span>";
+                        placeholder.innerHTML = "<span>⏳ Generating snapshot…</span>";
                     }
                 }
 
@@ -2970,9 +2970,9 @@
                             showSnapshotStatus({ status: "generating" });
                             startSnapshotPolling();
                         } catch (err) {
-                            console.warn(`[Snapshot] Tentar de novo ${dissolves}:`, err.message);
+                            console.warn(`[Snapshot] Retry ${dissolves}:`, err.message);
                             btnRetry.innerHTML = `<span>⚠️ ${escapeHtml(window.describeApiError(err).short)}</span>`;
-                            setTimeout(() => { btnRetry.innerHTML = "<span>🔁 Tentar de novo</span>"; }, 4000);
+                            setTimeout(() => { btnRetry.innerHTML = "<span>🔁 Retry</span>"; }, 4000);
                         } finally {
                             btnRetry.disabled = false;
                         }
@@ -2987,7 +2987,7 @@
                         } else {
                             const localSnap = captureCanvasSnapshot();
                             if (localSnap) applyImage(localSnap);
-                            else placeholder.innerHTML = "<span>📷 Sem fotografia</span>";
+                            else placeholder.innerHTML = "<span>📷 No render available</span>";
                         }
                     });
                 } else {
@@ -3019,19 +3019,19 @@
                 // Carregar malha no Three.js
                 btnLoad.addEventListener("click", async () => {
                     const originalText = btnLoad.innerHTML;
-                    btnLoad.innerHTML = `<span>⏳ A transferir Snapshot #${snapNum}...</span>`;
+                    btnLoad.innerHTML = `<span>⏳ Downloading Snapshot #${snapNum}...</span>`;
                     btnLoad.disabled = true;
 
                     try {
                         let loaded = false;
-                        const effTxt = `${Math.min(100, Math.round((dissolves / (stepNum || 1)) * 100))}% aceites`;
+                        const effTxt = `${Math.min(100, Math.round((dissolves / (stepNum || 1)) * 100))}% accepted`;
 
                         // 1. Se for a malha final otimizada já descarregada
                         if (isFinalMesh && lowPolyGeo) {
                             if (activeView !== "low") {
                                 btnLow.click();
                             }
-                            btnLoad.innerHTML = `<span>⚡ Malha Final Ativa no 3D!</span>`;
+                            btnLoad.innerHTML = `<span>⚡ Final Mesh Active in 3D!</span>`;
                             setTimeout(() => { closeActionLog(); }, 400);
                             return;
                         }
@@ -3045,7 +3045,7 @@
                                 objText = snapObj.text;
                                 objIsQuad = snapObj.isQuad;
                             } catch (e) {
-                                console.warn(`[Snapshot] Snapshot ${dissolves} indisponível na API:`, e.message);
+                                console.warn(`[Snapshot] Snapshot ${dissolves} unavailable from the API:`, e.message);
                             }
                         }
 
@@ -3063,16 +3063,16 @@
                         }
 
                         if (loaded) {
-                            btnLoad.innerHTML = `<span>✅ Snapshot #${snapNum} Carregado no 3D!</span>`;
+                            btnLoad.innerHTML = `<span>✅ Snapshot #${snapNum} Loaded in 3D!</span>`;
                             setTimeout(() => {
                                 closeActionLog();
                             }, 450);
                         } else {
-                            throw new Error("O ficheiro 3D (.obj) deste snapshot não está disponível no servidor.");
+                            throw new Error("The 3D file (.obj) for this snapshot is unavailable on the server.");
                         }
                     } catch (err) {
-                        console.warn("[Snapshot] Erro ao carregar mesh:", err);
-                        const msg = err instanceof window.ApiError ? window.describeApiError(err).short : (err.message || "Erro ao carregar");
+                        console.warn("[Snapshot] Error loading mesh:", err);
+                        const msg = err instanceof window.ApiError ? window.describeApiError(err).short : (err.message || "Loading error");
                         btnLoad.innerHTML = `<span>⚠️ ${escapeHtml(msg)}</span>`;
                         setTimeout(() => { btnLoad.innerHTML = originalText; btnLoad.disabled = false; }, 2500);
                     }
@@ -3098,59 +3098,58 @@
             return "";
         }
 
-        // Textos em português do action log, pelo código que a API devolve
-        // (action_name_code, rejection_reason_code). A API manda também um texto
-        // em inglês (action_name, rejection_reason), usado se o código for novo.
-        // Registos antigos (antes destes campos) traziam o código no action_name
-        // e no rejection_reason, por isso procura-se também por esses.
-        const ACTION_LABELS_PT = {
-            PLANAR_PATCH: "Juntar faces coplanares",
-            INVALID_PATCH: "Junção rejeitada",
-            STOP: "Parar",
+        // English action log labels keyed by API action and rejection codes.
+        // Fall back to the API English text when a code is unknown.
+        // Legacy records stored codes in action_name and rejection_reason,
+        // so those fields are checked as well.
+        const ACTION_LABELS_EN = {
+            PLANAR_PATCH: "Merge coplanar faces",
+            INVALID_PATCH: "Merge rejected",
+            STOP: "Stop",
         };
-        const REASON_BOUNDARY_PT = "As faces escolhidas não têm um contorno único e fechado.";
-        const REASON_CROSSING_PT = "O contorno da face resultante cruzava-se ou voltava para trás.";
-        const REASON_TOPOLOGY_PT = "Juntar estas faces mudaria a topologia da malha.";
-        const REASON_NONPLANAR_PT = "As faces escolhidas não estão no mesmo plano (fora da tolerância).";
-        const REASON_DEGENERATE_PT = "A face resultante seria degenerada (área ou aresta nula).";
-        const REASON_NUMERIC_PT = "As coordenadas estão fora do intervalo suportado.";
+        const REASON_BOUNDARY_EN = "The selected faces do not have a single closed boundary.";
+        const REASON_CROSSING_EN = "The resulting face boundary would self-intersect or double back.";
+        const REASON_TOPOLOGY_EN = "Merging these faces would change the mesh topology.";
+        const REASON_NONPLANAR_EN = "The selected faces are not coplanar within tolerance.";
+        const REASON_DEGENERATE_EN = "The resulting face would be degenerate (zero area or zero-length edge).";
+        const REASON_NUMERIC_EN = "The coordinates are outside the supported range.";
         const REJECTION_REASONS_PT = {
-            STOP: "O agente decidiu parar.",
-            region_too_small: "A região escolhida tinha só uma face; não havia nada para juntar.",
-            holes_or_multiple_contours: "A região escolhida tem um buraco ou partes separadas, por isso não pode ser uma só face.",
-            non_simple_boundary: REASON_BOUNDARY_PT,
-            open_boundary: REASON_BOUNDARY_PT,
-            no_boundary: REASON_BOUNDARY_PT,
-            inconsistent_internal_boundary: REASON_BOUNDARY_PT,
-            contour_budget: "A face resultante teria vértices a mais.",
-            no_cost_reduction: "Juntar não removia nenhum vértice nem aresta.",
-            patch_not_disk: REASON_TOPOLOGY_PT,
-            nonmanifold_edge: REASON_TOPOLOGY_PT,
-            nonmanifold_vertex: REASON_TOPOLOGY_PT,
-            interior_vertex_shared_outside_patch: REASON_TOPOLOGY_PT,
-            self_intersecting_boundary: REASON_CROSSING_PT,
-            backtracking_boundary: REASON_CROSSING_PT,
-            repeated_vertex: REASON_CROSSING_PT,
-            nonplanar_patch_interior: REASON_NONPLANAR_PT,
-            nonplanar_face: REASON_NONPLANAR_PT,
-            flipped_patch: "A face resultante ficaria virada ao contrário.",
-            area_mismatch: "A face resultante não cobria a mesma área que as faces originais.",
-            zero_area: REASON_DEGENERATE_PT,
-            zero_length_edge: REASON_DEGENERATE_PT,
-            unsupported_numeric_range: REASON_NUMERIC_PT,
-            "Invalid polygon boundary": REASON_BOUNDARY_PT,
-            "Invalid polygon coordinates": REASON_NUMERIC_PT,
-            "Degenerate polygon": REASON_DEGENERATE_PT,
-            "Degenerate final triangle": REASON_DEGENERATE_PT,
-            "Nonplanar polygon": REASON_NONPLANAR_PT,
-            "Cannot triangulate polygon: invalid or degenerate boundary": REASON_CROSSING_PT,
-            INVALID_PATCH: "Não foi possível juntar as faces escolhidas.",
+            STOP: "The agent decided to stop.",
+            region_too_small: "The selected region contained only one face; there was nothing to merge.",
+            holes_or_multiple_contours: "The selected region has a hole or disconnected components and cannot form a single face.",
+            non_simple_boundary: REASON_BOUNDARY_EN,
+            open_boundary: REASON_BOUNDARY_EN,
+            no_boundary: REASON_BOUNDARY_EN,
+            inconsistent_internal_boundary: REASON_BOUNDARY_EN,
+            contour_budget: "The resulting face would have too many vertices.",
+            no_cost_reduction: "Merging would not remove any vertices or edges.",
+            patch_not_disk: REASON_TOPOLOGY_EN,
+            nonmanifold_edge: REASON_TOPOLOGY_EN,
+            nonmanifold_vertex: REASON_TOPOLOGY_EN,
+            interior_vertex_shared_outside_patch: REASON_TOPOLOGY_EN,
+            self_intersecting_boundary: REASON_CROSSING_EN,
+            backtracking_boundary: REASON_CROSSING_EN,
+            repeated_vertex: REASON_CROSSING_EN,
+            nonplanar_patch_interior: REASON_NONPLANAR_EN,
+            nonplanar_face: REASON_NONPLANAR_EN,
+            flipped_patch: "The resulting face would have reversed orientation.",
+            area_mismatch: "The resulting face would not cover the same area as the original faces.",
+            zero_area: REASON_DEGENERATE_EN,
+            zero_length_edge: REASON_DEGENERATE_EN,
+            unsupported_numeric_range: REASON_NUMERIC_EN,
+            "Invalid polygon boundary": REASON_BOUNDARY_EN,
+            "Invalid polygon coordinates": REASON_NUMERIC_EN,
+            "Degenerate polygon": REASON_DEGENERATE_EN,
+            "Degenerate final triangle": REASON_DEGENERATE_EN,
+            "Nonplanar polygon": REASON_NONPLANAR_EN,
+            "Cannot triangulate polygon: invalid or degenerate boundary": REASON_CROSSING_EN,
+            INVALID_PATCH: "Could not merge the selected faces.",
         };
 
         /** Nome da ação para mostrar (texto já escapado). */
         function getActionLabel(entry) {
             const code = entry?.action_name_code || entry?.raw?.action_name_code || entry?.action_name || entry?.raw?.action_name;
-            const text = ACTION_LABELS_PT[code] || entry?.action_name || entry?.raw?.action_name || "Ação";
+            const text = ACTION_LABELS_EN[code] || entry?.action_name || entry?.raw?.action_name || "Action";
             return escapeHtml(text);
         }
 
@@ -3161,7 +3160,7 @@
             const apiText = entry?.rejection_reason || entry?.raw?.rejection_reason;
             if (code && REJECTION_REASONS_PT[code]) return REJECTION_REASONS_PT[code];
             if (apiText) return escapeHtml(apiText);
-            return "Ação rejeitada pela validação para preservar a integridade da malha.";
+            return "Action rejected by validation to preserve mesh integrity.";
         }
 
         let historyCurrentPage = 1;
@@ -3171,7 +3170,7 @@
             actionLogBody.innerHTML = "";
 
             if (!actions || actions.length === 0) {
-                actionLogBody.innerHTML = `<div class="action-log-empty"><span>⏳ Aguarda o início da simulação RL...</span></div>`;
+                actionLogBody.innerHTML = `<div class="action-log-empty"><span>⏳ Waiting for RL execution to start...</span></div>`;
                 return;
             }
 
@@ -3202,11 +3201,11 @@
             const nav = document.createElement("div");
             nav.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:0.45rem 0.75rem;margin-bottom:0.75rem;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:8px;font-size:0.78rem;color:#94a3b8;";
             nav.innerHTML = `
-                <span>A mostrar ${startIndex + 1}–${Math.min(filtered.length, startIndex + pageSize)} de ${filtered.length} ações</span>
+                <span>Showing ${startIndex + 1}–${Math.min(filtered.length, startIndex + pageSize)} of ${filtered.length} actions</span>
                 <div style="display:flex;gap:0.45rem;align-items:center;">
-                    <button type="button" class="btn-page-prev" style="padding:0.22rem 0.55rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:4px;color:#f8fafc;cursor:${historyCurrentPage > 1 ? 'pointer' : 'not-allowed'};opacity:${historyCurrentPage > 1 ? '1' : '0.4'};" ${historyCurrentPage > 1 ? '' : 'disabled'}>◀ Anterior</button>
-                    <span style="font-family:'JetBrains Mono',monospace;color:#60a5fa;font-weight:600;">Pág ${historyCurrentPage} / ${totalPages}</span>
-                    <button type="button" class="btn-page-next" style="padding:0.22rem 0.55rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:4px;color:#f8fafc;cursor:${historyCurrentPage < totalPages ? 'pointer' : 'not-allowed'};opacity:${historyCurrentPage < totalPages ? '1' : '0.4'};" ${historyCurrentPage < totalPages ? '' : 'disabled'}>Seguinte ▶</button>
+                    <button type="button" class="btn-page-prev" style="padding:0.22rem 0.55rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:4px;color:#f8fafc;cursor:${historyCurrentPage > 1 ? 'pointer' : 'not-allowed'};opacity:${historyCurrentPage > 1 ? '1' : '0.4'};" ${historyCurrentPage > 1 ? '' : 'disabled'}>◀ Previous</button>
+                    <span style="font-family:'JetBrains Mono',monospace;color:#60a5fa;font-weight:600;">Page ${historyCurrentPage} / ${totalPages}</span>
+                    <button type="button" class="btn-page-next" style="padding:0.22rem 0.55rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:4px;color:#f8fafc;cursor:${historyCurrentPage < totalPages ? 'pointer' : 'not-allowed'};opacity:${historyCurrentPage < totalPages ? '1' : '0.4'};" ${historyCurrentPage < totalPages ? '' : 'disabled'}>Next ▶</button>
                 </div>
             `;
             actionLogBody.appendChild(nav);
@@ -3239,8 +3238,8 @@
                 let explanation = "";
                 if (isAcc) {
                     explanation = patchFaces > 1
-                        ? `Juntou ${patchFaces.toLocaleString()} faces coplanares numa só (-${(patchFaces - 1).toLocaleString()} faces).`
-                        : "Juntou faces coplanares numa só.";
+                        ? `Merged ${patchFaces.toLocaleString("en-US")} coplanar faces into a single face (-${(patchFaces - 1).toLocaleString("en-US")} faces).`
+                        : "Merged coplanar faces into a single face.";
                 } else {
                     explanation = getRejectionExplanation(entry);
                 }
@@ -3249,14 +3248,14 @@
                 div.className = "al-entry" + (isAcc ? "" : " critical");
 
                 div.innerHTML = `
-                    <div class="al-thumb-wrap" title="Clique para ampliar fotografia do modelo neste marco">
-                        <img class="al-thumb" src="${snapImg || ''}" alt="Foto da Malha">
+                    <div class="al-thumb-wrap" title="Click to enlarge the mesh render at this checkpoint">
+                        <img class="al-thumb" src="${snapImg || ''}" alt="Mesh Render">
                     </div>
                     <div class="al-content">
                         <div class="al-header-row">
                             <span class="al-step-badge">#${step}</span>
                             <span class="al-status-badge ${isAcc ? 'accepted' : 'rejected'}">
-                                ${isAcc ? '✂️ ACEITE' : '⚠️ REJEITADA'}
+                                ${isAcc ? '✂️ ACCEPTED' : '⚠️ REJECTED'}
                             </span>
                             <span style="font-size:0.75rem;font-weight:600;color:#f1f5f9;font-family:'JetBrains Mono',monospace;">
                                 ${actionLabel}
@@ -3264,7 +3263,7 @@
                         </div>
                         <p class="al-explanation">${explanation}</p>
                         <div class="al-footer-row">
-                            <span>${faces ? `Faces: ${faces.toLocaleString()}` : ''}</span>
+                            <span>${faces ? `Faces: ${faces.toLocaleString("en-US")}` : ''}</span>
                             <span style="font-size:0.72rem;color:#94a3b8;font-family:'JetBrains Mono',monospace;">
                                 Dissolves acumulados: ${actDissolves}
                             </span>
@@ -3278,8 +3277,8 @@
                     thumbWrap.addEventListener("click", () => {
                         openSnapshotLightbox({
                             imgUrl: snapImg,
-                            tag: `PASSO #${step}`,
-                            title: `Passo #${step}: ${actionLabel}`,
+                            tag: `STEP #${step}`,
+                            title: `Step #${step}: ${actionLabel}`,
                             dissolves: actDissolves,
                             faces: faces,
                             acceptedCount: isAcc ? 1 : 0,
@@ -3353,7 +3352,7 @@
             if (btnSnapPoly) {
                 btnSnapPoly.style.display = "inline-flex";
                 const snapName = currentSnapIndex ? `📸 Snapshot #${currentSnapIndex}` : `📸 Snapshot`;
-                btnSnapPoly.textContent = `${snapName} (${dissolves || "Intermédio"})`;
+                btnSnapPoly.textContent = `${snapName} (${dissolves || "Intermediate"})`;
                 btnSnapPoly.classList.add("active");
             }
 
@@ -3362,7 +3361,7 @@
 
             if (rlStatusBadge) {
                 rlStatusBadge.className = "status-badge online";
-                rlStatusBadge.textContent = `Visualizando: ${label} (${tris.toLocaleString()} faces)`;
+                rlStatusBadge.textContent = `Viewing: ${label} (${tris.toLocaleString("en-US")} faces)`;
             }
         }
 

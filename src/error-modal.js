@@ -38,9 +38,9 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.8rem; margin-bottom: 1rem;">
                     <div style="display: flex; align-items: center; gap: 0.6rem;">
                         <span style="font-size: 1.4rem; line-height: 1;">⚠️</span>
-                        <h2 id="${MODAL_ID}-title" style="font-size: 1.1rem; margin: 0; color: #f87171; font-weight: 600;">Erro</h2>
+                        <h2 id="${MODAL_ID}-title" style="font-size: 1.1rem; margin: 0; color: #f87171; font-weight: 600;">Error</h2>
                     </div>
-                    <button type="button" id="${MODAL_ID}-btn-x" class="btn-icon-sidebar" style="font-size: 1.1rem; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer;" title="Fechar">✕</button>
+                    <button type="button" id="${MODAL_ID}-btn-x" class="btn-icon-sidebar" style="font-size: 1.1rem; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer;" title="Close">✕</button>
                 </div>
 
                 <p id="${MODAL_ID}-message" style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 1rem;"></p>
@@ -50,12 +50,12 @@
                 </div>
 
                 <div id="${MODAL_ID}-hint-container" style="display: none; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 8px; padding: 0.7rem 0.9rem; font-size: 0.82rem; color: #94a3b8; margin-bottom: 1.2rem;">
-                    <strong style="color: #60a5fa; display: block; margin-bottom: 0.2rem;">💡 Como Resolver:</strong>
+                    <strong style="color: #60a5fa; display: block; margin-bottom: 0.2rem;">💡 How to Resolve:</strong>
                     <span id="${MODAL_ID}-hint-text"></span>
                 </div>
 
                 <button type="button" id="${MODAL_ID}-btn-ok" class="btn btn-primary" style="width: 100%; padding: 0.65rem; font-size: 0.9rem; background: linear-gradient(135deg, #dc2626, #b91c1c); border-color: #ef4444; font-weight: 500;">
-                    Entendido
+                    Got It
                 </button>
             </div>
         `;
@@ -118,8 +118,8 @@
             const hintText = document.getElementById(`${MODAL_ID}-hint-text`);
             const btnOk = document.getElementById(`${MODAL_ID}-btn-ok`);
 
-            if (titleEl) titleEl.textContent = options.title || "Erro";
-            if (msgEl) msgEl.innerHTML = options.message || "Ocorreu um erro no sistema.";
+            if (titleEl) titleEl.textContent = options.title || "Error";
+            if (msgEl) msgEl.innerHTML = options.message || "A system error occurred.";
 
             // Lista de erros específicos
             const errors = Array.isArray(options.errors)
@@ -147,7 +147,7 @@
             }
 
             if (btnOk) {
-                btnOk.textContent = options.buttonText || "Fechar";
+                btnOk.textContent = options.buttonText || "Close";
             }
 
             overlay.classList.remove("hidden");
@@ -167,7 +167,7 @@
                 try {
                     cb();
                 } catch (e) {
-                    console.error("[ErrorModal] Erro ao executar onClose:", e);
+                    console.error("[ErrorModal] Error executing onClose:", e);
                 }
             }
         }

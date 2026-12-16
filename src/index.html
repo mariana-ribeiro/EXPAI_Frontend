@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="en-US">
 
 <head>
     <meta charset="UTF-8">
@@ -34,20 +34,19 @@
         <div class="upload-card glass">
             <button type="button" id="btn-close-upload-modal" class="btn-icon-sidebar"
                 style="position: absolute; top: 1.2rem; right: 1.2rem; font-size: 1.1rem; display: none; width: 32px; height: 32px;"
-                title="Fechar">✕</button>
+                title="Close">✕</button>
             <div class="logo-modal">
                 <img src="logo.png" alt="Retopo Tool Logo" class="logo-img-modal">
                 <h2>Retopo Tool</h2>
             </div>
-            <p>Importa o teu modelo High Poly para iniciar o agente de Reinforcement Learning.</p>
+            <p>Import your high-poly model to start the reinforcement learning agent.</p>
 
             <label class="upload-zone" id="drop-zone" for="file-input" style="display: block;">
                 <div class="upload-icon">📁</div>
-                <h3>Arrasta o ficheiro para aqui</h3>
-                <p class="small-text">Suporta .OBJ</p>
+                <h3>Drag your file here</h3>
+                <p class="small-text">Supports .OBJ</p>
                 <input type="file" id="file-input" style="display: none;" accept=".obj">
-                <span class="btn btn-outline" style="margin-top: 1rem; display: inline-block;">Ou clica para
-                    procurar</span>
+                <span class="btn btn-outline" style="margin-top: 1rem; display: inline-block;">Or click to browse</span>
             </label>
 
             <!-- Card de Ficheiro Selecionado -->
@@ -55,18 +54,18 @@
                 <div class="selected-file-left">
                     <span style="font-size: 1.5rem;">📦</span>
                     <div>
-                        <strong id="selected-file-name" class="selected-file-name">modelo.obj</strong>
+                        <strong id="selected-file-name" class="selected-file-name">model.obj</strong>
                         <span id="selected-file-size" class="selected-file-size">0 KB</span>
                     </div>
                 </div>
-                <button type="button" id="btn-change-file" class="btn btn-outline btn-change-file">Trocar</button>
+                <button type="button" id="btn-change-file" class="btn btn-outline btn-change-file">Change</button>
             </div>
 
             <!-- Botão Seguinte para confirmar o ficheiro -->
             <button type="button" id="btn-upload-next" class="btn btn-primary"
                 style="width: 100%; margin-top: 1.2rem; padding: 0.75rem; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; opacity: 0.45; cursor: not-allowed;"
                 disabled>
-                <span>Seguinte</span>
+                <span>Next</span>
                 <span>➔</span>
             </button>
         </div>
@@ -77,14 +76,13 @@
         <div class="optimizing-card glass">
             <div class="opt-header">
                 <span class="opt-tag">REINFORCEMENT LEARNING</span>
-                <h2 id="opt-title">A Otimizar Malha...</h2>
-                <p id="opt-subtitle" class="opt-subtitle">O agente RL está a simplificar a geometria preservando a
-                    silhueta.</p>
+                <h2 id="opt-title">Optimizing Mesh...</h2>
+                <p id="opt-subtitle" class="opt-subtitle">The RL agent is simplifying the geometry while preserving the silhouette.</p>
             </div>
 
             <div class="opt-progress-box">
                 <div class="opt-progress-meta">
-                    <span id="opt-step-label">A processar otimização...</span>
+                    <span id="opt-step-label">Processing optimization...</span>
                     <span id="opt-pct-label">0%</span>
                 </div>
                 <div class="bar-bg opt-bar-bg">
@@ -100,7 +98,7 @@
             style="filter: blur(10px); pointer-events: none; transition: filter 0.5s;">
             <!-- Barra de Topo -->
             <header class="topbar glass">
-                <div class="logo" id="topbar-logo" style="cursor: pointer;" title="Carregar Novo Modelo (Upload)">
+                <div class="logo" id="topbar-logo" style="cursor: pointer;" title="Upload New Model">
                     <img src="logo.png" alt="Retopo Tool Logo" class="logo-img">
                     <h1>Retopo Tool</h1>
                 </div>
@@ -109,20 +107,20 @@
                 <div class="topbar-mesh-controls">
                     <button id="btn-high-poly" class="view-btn active">🏛️ Original (High)</button>
                     <button id="btn-snap-poly" class="view-btn view-btn-snap" style="display:none;">📸 Snapshot</button>
-                    <button id="btn-low-poly" class="view-btn">⚡ Otimizado (Low)</button>
+                    <button id="btn-low-poly" class="view-btn">⚡ Optimized (Low)</button>
                 </div>
 
                 <div class="topbar-actions">
-                    <span class="status-badge online" id="rl-status-badge">API: A verificar...</span>
+                    <span class="status-badge online" id="rl-status-badge">API: Checking...</span>
                     <button type="button" id="btn-theme-toggle" class="btn-topbar-sidebar"
-                        title="Alternar Modo Escuro / Claro">
+                        title="Toggle Dark / Light Mode">
                         <span id="theme-toggle-icon" class="sidebar-toggle-icon">🌙</span>
-                        <span id="theme-toggle-text" class="sidebar-toggle-text">Escuro</span>
+                        <span id="theme-toggle-text" class="sidebar-toggle-text">Dark</span>
                     </button>
                     <button type="button" id="btn-toggle-sidebar" class="btn-topbar-sidebar active"
-                        title="Alternar Painel Lateral">
+                        title="Toggle Sidebar">
                         <span class="sidebar-toggle-icon">◨</span>
-                        <span class="sidebar-toggle-text">Painel</span>
+                        <span class="sidebar-toggle-text">Sidebar</span>
                     </button>
                 </div>
             </header>
@@ -137,8 +135,8 @@
                             <h2>📋 Decimation Report</h2>
                         </div>
                         <div class="report-header-actions">
-                            <span id="action-log-count" class="badge-count">0 acções</span>
-                            <button id="action-log-close" class="btn-icon-close" title="Fechar Relatório">✕</button>
+                            <span id="action-log-count" class="badge-count">0 actions</span>
+                            <button id="action-log-close" class="btn-icon-close" title="Close Report">✕</button>
                         </div>
                     </div>
 
@@ -153,10 +151,10 @@
                             <span class="sc-value text-blue" id="rep-dissolves">0</span>
                         </div>
                         <div class="summary-card">
-                            <span class="sc-label">Redução Faces</span>
+                            <span class="sc-label">Face Reduction</span>
                             <span class="sc-value text-green" id="rep-reduction">0%</span>
                         </div>
-                        <div class="summary-card" title="Soma das rewards de todos os passos: para comparar corridas e modelos">
+                        <div class="summary-card" title="Sum of rewards across all steps: compare runs and models">
                             <span class="sc-label">Reward Total</span>
                             <span class="sc-value" id="rep-reward">--</span>
                         </div>
@@ -168,15 +166,15 @@
 
                     <!-- Tabs de Navegação -->
                     <div class="report-tabs">
-                        <button class="rep-tab-btn active" id="tab-btn-snapshots">📸 Snapshots & Malhas</button>
-                        <button class="rep-tab-btn" id="tab-btn-history">📝 Histórico de Edges</button>
+                        <button class="rep-tab-btn active" id="tab-btn-snapshots">📸 Snapshots & Meshes</button>
+                        <button class="rep-tab-btn" id="tab-btn-history">📝 Edge History</button>
                     </div>
 
                     <!-- Conteúdo Tab 1: Snapshots intermédios com fotos, explicações de arestas e botão de carregar mesh -->
                     <div class="report-tab-pane active" id="tab-pane-snapshots">
                         <div id="snapshots-list" class="snapshots-grid">
                             <div class="action-log-empty" id="snapshots-empty">
-                                <span>⏳ Nenhum snapshot intermédio capturado ainda.</span>
+                                <span>⏳ No intermediate snapshots captured yet.</span>
                             </div>
                         </div>
                     </div>
@@ -184,16 +182,16 @@
                     <!-- Conteúdo Tab 2: Histórico detalhado de edges com ilustrações visuais -->
                     <div class="report-tab-pane" id="tab-pane-history">
                         <div class="history-filter-bar">
-                            <button class="filter-chip active" data-filter="all">Todas as Edges (<span
+                            <button class="filter-chip active" data-filter="all">All Edges (<span
                                     id="count-all-edges">0</span>)</button>
-                            <button class="filter-chip" data-filter="accepted">✂️ Dissolvidas (<span
+                            <button class="filter-chip" data-filter="accepted">✂️ Dissolved (<span
                                     id="count-accepted-edges">0</span>)</button>
-                            <button class="filter-chip" data-filter="rejected">⚠️ Rejeitadas pela Validação (<span
+                            <button class="filter-chip" data-filter="rejected">⚠️ Rejected by Validation (<span
                                     id="count-rejected-edges">0</span>)</button>
                         </div>
                         <div class="action-log-body" id="action-log-body">
                             <div class="action-log-empty" id="action-log-empty">
-                                <span>⏳ Aguarda o início da simulação RL...</span>
+                                <span>⏳ Waiting for RL execution to start...</span>
                             </div>
                         </div>
                     </div>
@@ -206,18 +204,17 @@
                     <div class="lightbox-header">
                         <div class="lightbox-title-group">
                             <span class="report-tag" id="lightbox-tag">SNAPSHOT #1</span>
-                            <h3 id="lightbox-title">Análise Visual da Malha</h3>
+                            <h3 id="lightbox-title">Visual Mesh Analysis</h3>
                         </div>
-                        <button id="lightbox-close" class="btn-icon-close" title="Fechar Visualização">✕</button>
+                        <button id="lightbox-close" class="btn-icon-close" title="Close Preview">✕</button>
                     </div>
                     <div class="lightbox-body">
                         <div class="lightbox-img-wrap">
-                            <img id="lightbox-img" src="" alt="Fotografia do Snapshot da Malha">
+                            <img id="lightbox-img" src="" alt="Mesh Snapshot Render">
                         </div>
                         <div class="lightbox-info">
                             <div class="snap-chips" id="lightbox-chips"></div>
-                            <h4 style="margin:0.8rem 0 0.3rem 0;color:#f1f5f9;font-size:0.95rem;">Explicação da
-                                simplificação</h4>
+                            <h4 style="margin:0.8rem 0 0.3rem 0;color:#f1f5f9;font-size:0.95rem;">Simplification Details</h4>
                             <p id="lightbox-explanation"
                                 style="font-size:0.82rem;color:#94a3b8;line-height:1.5;margin:0 0 1rem 0;"></p>
 
@@ -226,7 +223,7 @@
                             <div style="margin-top:auto;padding-top:1rem;display:flex;gap:0.6rem;">
                                 <button id="lightbox-btn-load" class="btn-load-snap-mesh"
                                     style="width:100%;padding:0.75rem 1rem;font-size:0.88rem;">
-                                    <span>📥 Carregar no 3D</span>
+                                    <span>📥 Load in 3D</span>
                                 </button>
                             </div>
                         </div>
@@ -245,24 +242,24 @@
                     <div class="viewport-overlay-top-right">
                         <div class="view-controls-group glass">
                             <button id="btn-surface" class="view-btn view-btn-mode active"
-                                title="Superfície Sólida (Base Contínua)">🎨 Superfície</button>
+                                title="Solid Surface (Continuous Base)">🎨 Surface</button>
                             <button id="btn-edges" class="view-btn view-btn-mode"
-                                title="Alternar visualização das Arestas Reais (Topologia / Quads)">📐 Arestas</button>
+                                title="Toggle Mesh Edges (Topology / Quads)">📐 Edges</button>
                             <button id="btn-verts" class="view-btn view-btn-mode"
-                                title="Alternar visualização dos Vértices">✦ Vértices</button>
-                            <button id="btn-reset-cam" class="view-btn view-btn-mode" title="Repor Posição da Câmara">🎯
-                                Centrar</button>
+                                title="Toggle Vertices">✦ Vertices</button>
+                            <button id="btn-reset-cam" class="view-btn view-btn-mode" title="Reset Camera Position">🎯
+                                Center</button>
                         </div>
                     </div>
 
                     <!-- Stats flutuantes (Dados Reais do Modelo Carregado) -->
                     <div class="mesh-stats glass">
                         <div class="stat-item">
-                            <span class="stat-label">Faces (Polígonos)</span>
+                            <span class="stat-label">Faces (Polygons)</span>
                             <span class="stat-value" id="val-tris">--</span>
                         </div>
                         <div class="stat-item">
-                            <span class="stat-label">Vértices</span>
+                            <span class="stat-label">Vertices</span>
                             <span class="stat-value" id="val-verts">--</span>
                         </div>
                     </div>
@@ -282,34 +279,32 @@
                     <div id="qa-detail-panel" class="qa-detail-panel glass" style="display:none;">
                         <div class="qa-detail-header">
                             <div>
-                                <span class="qa-detail-tag">INSPEÇÃO TOPOLÓGICA</span>
+                                <span class="qa-detail-tag">TOPOLOGY INSPECTION</span>
                                 <h4 id="qa-detail-title">Face #0</h4>
                             </div>
-                            <button id="qa-detail-close" class="btn-icon-close" title="Fechar">✕</button>
+                            <button id="qa-detail-close" class="btn-icon-close" title="Close">✕</button>
                         </div>
                         <div class="qa-detail-body">
                             <div class="qa-detail-row">
-                                <span class="qa-detail-label">Tipo de Face:</span>
-                                <strong id="qa-detail-type">N-gon (8 vértices)</strong>
+                                <span class="qa-detail-label">Face Type:</span>
+                                <strong id="qa-detail-type">N-gon (8 vertices)</strong>
                             </div>
                             <div class="qa-detail-row">
-                                <span class="qa-detail-label">Ângulo Mínimo:</span>
+                                <span class="qa-detail-label">Minimum Angle:</span>
                                 <strong id="qa-detail-min-angle">34.7°</strong>
                             </div>
                             <div class="qa-detail-row">
-                                <span class="qa-detail-label">Ângulo Máximo:</span>
+                                <span class="qa-detail-label">Maximum Angle:</span>
                                 <strong id="qa-detail-max-angle">180.0°</strong>
                             </div>
 
                             <div style="margin-top:0.6rem;">
-                                <span class="qa-detail-label" style="display:block;margin-bottom:0.3rem;">Problemas
-                                    Detetados nesta Face:</span>
+                                <span class="qa-detail-label" style="display:block;margin-bottom:0.3rem;">Issues Detected on This Face:</span>
                                 <div id="qa-detail-errors" class="qa-detail-errors-box"></div>
                             </div>
 
                             <div style="margin-top:0.6rem;">
-                                <span class="qa-detail-label" style="display:block;margin-bottom:0.3rem;">Valência dos
-                                    Vértices:</span>
+                                <span class="qa-detail-label" style="display:block;margin-bottom:0.3rem;">Vertex Valence:</span>
                                 <div id="qa-detail-verts" class="qa-detail-verts-chips"></div>
                             </div>
                         </div>
@@ -333,8 +328,7 @@
                                 <div>
                                     <h3 style="margin:0;font-size:0.98rem;color:#f8fafc;font-weight:700;">Original (High
                                         Poly)</h3>
-                                    <span style="font-size:0.76rem;color:#94a3b8;">Malha de Entrada & Saliência
-                                        IA</span>
+                                    <span style="font-size:0.76rem;color:#94a3b8;">Input Mesh & AI Saliency</span>
                                 </div>
                             </div>
                             <span class="badge-tag purple">ORIGINAL</span>
@@ -345,8 +339,7 @@
                             <div class="panel-section-header">
                                 <div style="display:flex;align-items:center;gap:0.45rem;">
                                     <span style="font-size:0.95rem;">📐</span>
-                                    <h4 style="margin:0;font-size:0.92rem;color:#f8fafc;font-weight:700;">Geometria de
-                                        Entrada</h4>
+                                    <h4 style="margin:0;font-size:0.92rem;color:#f8fafc;font-weight:700;">Input Geometry</h4>
                                 </div>
                                 <span class="badge-mini"
                                     style="background:rgba(255,255,255,0.06);color:#94a3b8;font-size:0.72rem;">Wavefront
@@ -358,14 +351,14 @@
                                 <div class="metric-cell"
                                     style="padding:0.6rem 0.7rem;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
                                     <span class="cell-label"
-                                        style="font-size:0.74rem;color:#94a3b8;display:block;">Triângulos / Faces</span>
+                                        style="font-size:0.74rem;color:#94a3b8;display:block;">Triangles / Faces</span>
                                     <strong id="orig-faces-val" class="cell-val text-white"
                                         style="font-family:'JetBrains Mono',monospace;font-size:1.05rem;">--</strong>
                                 </div>
                                 <div class="metric-cell"
                                     style="padding:0.6rem 0.7rem;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
                                     <span class="cell-label"
-                                        style="font-size:0.74rem;color:#94a3b8;display:block;">Vértices Totais</span>
+                                        style="font-size:0.74rem;color:#94a3b8;display:block;">Total Vertices</span>
                                     <strong id="orig-verts-val" class="cell-val text-blue"
                                         style="font-family:'JetBrains Mono',monospace;font-size:1.05rem;color:#60a5fa;">--</strong>
                                 </div>
@@ -375,15 +368,15 @@
                             <div
                                 style="margin-top:0.55rem;padding:0.55rem 0.75rem;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:0.35rem;font-size:0.82rem;">
                                 <div style="display:flex;justify-content:space-between;">
-                                    <span style="color:#94a3b8;">Estanque (Watertight):</span>
-                                    <strong id="orig-watertight-val" style="color:#34d399;">Sim</strong>
+                                    <span style="color:#94a3b8;">Watertight:</span>
+                                    <strong id="orig-watertight-val" style="color:#34d399;">Yes</strong>
                                 </div>
                                 <div style="display:flex;justify-content:space-between;">
-                                    <span style="color:#94a3b8;">Topologia (2-Manifold):</span>
-                                    <strong id="orig-manifold-val" style="color:#34d399;">Sim</strong>
+                                    <span style="color:#94a3b8;">Topology (2-Manifold):</span>
+                                    <strong id="orig-manifold-val" style="color:#34d399;">Yes</strong>
                                 </div>
                                 <div style="display:flex;justify-content:space-between;">
-                                    <span style="color:#94a3b8;">Arestas de Fronteira:</span>
+                                    <span style="color:#94a3b8;">Boundary Edges:</span>
                                     <strong id="orig-boundary-val"
                                         style="color:#cbd5e1;font-family:'JetBrains Mono',monospace;">0</strong>
                                 </div>
@@ -398,7 +391,7 @@
                                     <h4 style="margin:0;font-size:0.92rem;color:#f8fafc;font-weight:700;">GNN Feature
                                         Saliency</h4>
                                 </div>
-                                <span class="badge-tag purple" id="side-gnn-badge">IA / EGNN</span>
+                                <span class="badge-tag purple" id="side-gnn-badge">AI / EGNN</span>
                             </div>
 
                             <div
@@ -406,16 +399,14 @@
                                 <div class="metric-cell"
                                     style="padding:0.6rem 0.7rem;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
                                     <span class="cell-label"
-                                        style="font-size:0.74rem;color:#94a3b8;display:block;">Vértices
-                                        Analisados</span>
+                                        style="font-size:0.74rem;color:#94a3b8;display:block;">Analyzed Vertices</span>
                                     <strong id="side-gnn-verts" class="cell-val text-blue"
                                         style="font-family:'JetBrains Mono',monospace;font-size:1.05rem;color:#60a5fa;">--</strong>
                                 </div>
                                 <div class="metric-cell"
                                     style="padding:0.6rem 0.7rem;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
                                     <span class="cell-label"
-                                        style="font-size:0.74rem;color:#94a3b8;display:block;">Score Médio
-                                        Saliência</span>
+                                        style="font-size:0.74rem;color:#94a3b8;display:block;">Mean Saliency Score</span>
                                     <strong id="side-gnn-avg-score" class="cell-val"
                                         style="font-family:'JetBrains Mono',monospace;font-size:1.05rem;color:#cbd5e1;">--</strong>
                                 </div>
@@ -426,10 +417,8 @@
                                     style="padding:0.55rem 0.75rem;background:rgba(239,68,68,0.08);border-radius:8px;border:1px solid rgba(239,68,68,0.25);display:flex;justify-content:space-between;align-items:center;">
                                     <div>
                                         <span
-                                            style="font-size:0.82rem;font-weight:600;color:#f87171;display:block;">Vértices
-                                            Críticos (Keep = 1)</span>
-                                        <span style="font-size:0.74rem;color:#94a3b8;">Silhueta & cantos a
-                                            preservar</span>
+                                            style="font-size:0.82rem;font-weight:600;color:#f87171;display:block;">Critical Vertices (Keep = 1)</span>
+                                        <span style="font-size:0.74rem;color:#94a3b8;">Silhouette & corners to preserve</span>
                                     </div>
                                     <div style="text-align:right;">
                                         <strong id="side-gnn-critical"
@@ -443,10 +432,8 @@
                                     style="padding:0.55rem 0.75rem;background:rgba(56,189,248,0.08);border-radius:8px;border:1px solid rgba(56,189,248,0.25);display:flex;justify-content:space-between;align-items:center;">
                                     <div>
                                         <span
-                                            style="font-size:0.82rem;font-weight:600;color:#38bdf8;display:block;">Vértices
-                                            Dispensáveis (Keep = 0)</span>
-                                        <span style="font-size:0.74rem;color:#94a3b8;">Planos livres para decimação
-                                            RL</span>
+                                            style="font-size:0.82rem;font-weight:600;color:#38bdf8;display:block;">Noncritical Vertices (Keep = 0)</span>
+                                        <span style="font-size:0.74rem;color:#94a3b8;">Planar regions eligible for RL decimation</span>
                                     </div>
                                     <div style="text-align:right;">
                                         <strong id="side-gnn-dispensable"
@@ -462,26 +449,25 @@
                                 style="margin-top:0.55rem;padding:0.55rem 0.75rem;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
                                 <div
                                     style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
-                                    <span style="font-size:0.76rem;font-weight:600;color:#cbd5e1;">Distribuição de
-                                        Importância</span>
+                                    <span style="font-size:0.76rem;font-weight:600;color:#cbd5e1;">Importance Distribution</span>
                                     <span style="font-size:0.72rem;color:#94a3b8;">Threshold: 0.50</span>
                                 </div>
                                 <div
                                     style="height:7px;width:100%;border-radius:4px;display:flex;overflow:hidden;background:rgba(255,255,255,0.08);">
                                     <div id="side-gnn-bar-high" style="width:33%;background:#ef4444;"
-                                        title="Alta Importância (>= 0.70)"></div>
+                                        title="High Importance (>= 0.70)"></div>
                                     <div id="side-gnn-bar-mid" style="width:34%;background:#f59e0b;"
-                                        title="Média Importância (0.30 - 0.70)"></div>
+                                        title="Medium Importance (0.30 - 0.70)"></div>
                                     <div id="side-gnn-bar-low" style="width:33%;background:#38bdf8;"
-                                        title="Baixa Importância (< 0.30)"></div>
+                                        title="Low Importance (< 0.30)"></div>
                                 </div>
                                 <div
                                     style="display:flex;justify-content:space-between;margin-top:0.4rem;font-size:0.74rem;color:#94a3b8;font-family:'JetBrains Mono',monospace;">
-                                    <span style="color:#f87171;">🔴 Alta: <strong
+                                    <span style="color:#f87171;">🔴 High: <strong
                                             id="side-gnn-dist-high">--</strong></span>
-                                    <span style="color:#fbbf24;">🟡 Média: <strong
+                                    <span style="color:#fbbf24;">🟡 Medium: <strong
                                             id="side-gnn-dist-mid">--</strong></span>
-                                    <span style="color:#38bdf8;">🔵 Baixa: <strong
+                                    <span style="color:#38bdf8;">🔵 Low: <strong
                                             id="side-gnn-dist-low">--</strong></span>
                                 </div>
                             </div>
@@ -489,12 +475,12 @@
                             <div style="display:flex;gap:0.5rem;margin-top:0.75rem;">
                                 <button id="side-btn-heatmap" class="btn btn-outline btn-sm"
                                     style="flex:1;font-size:0.84rem;padding:0.55rem 0.65rem;display:flex;align-items:center;justify-content:center;gap:0.4rem;border-radius:8px;">
-                                    <span>🔥 Ativar Heatmap GNN</span>
+                                    <span>🔥 Enable GNN Heatmap</span>
                                 </button>
                                 <button id="btn-gnn-explainer" class="btn btn-outline btn-sm"
                                     style="font-size:0.84rem;padding:0.55rem 0.75rem;border-radius:8px;"
-                                    title="Como funciona o GNN Explainer?">
-                                    <span>ℹ️ Explicador</span>
+                                    title="How Does the GNN Explainer Work?">
+                                    <span>ℹ️ Explainer</span>
                                 </button>
                             </div>
                         </div>
@@ -504,29 +490,28 @@
                             <div class="panel-section-header">
                                 <div style="display:flex;align-items:center;gap:0.45rem;">
                                     <span style="font-size:0.95rem;">⚙️</span>
-                                    <h4 style="margin:0;font-size:0.92rem;color:#f8fafc;font-weight:700;">Agente RL
-                                        Configurado</h4>
+                                    <h4 style="margin:0;font-size:0.92rem;color:#f8fafc;font-weight:700;">Configured RL Agent</h4>
                                 </div>
-                                <span class="badge-tag blue">MOTOR DE DECIMAÇÃO</span>
+                                <span class="badge-tag blue">DECIMATION ENGINE</span>
                             </div>
 
                             <div
                                 style="display:flex;flex-direction:column;gap:0.4rem;font-size:0.82rem;margin-top:0.5rem;">
                                 <div
                                     style="display:flex;justify-content:space-between;padding:0.45rem 0.7rem;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
-                                    <span style="color:#94a3b8;">Iterações Alvo:</span>
+                                    <span style="color:#94a3b8;">Target Iterations:</span>
                                     <strong id="side-orig-steps-val"
                                         style="color:#38bdf8;font-family:'JetBrains Mono',monospace;">--</strong>
                                 </div>
                                 <div
                                     style="display:flex;justify-content:space-between;padding:0.45rem 0.7rem;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
-                                    <span style="color:#94a3b8;">Política de Seleção:</span>
+                                    <span style="color:#94a3b8;">Selection Policy:</span>
                                     <strong style="color:#cbd5e1;">Curvature-Guided Edge Dissolve</strong>
                                 </div>
                                 <div
                                     style="display:flex;justify-content:space-between;padding:0.45rem 0.7rem;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
-                                    <span style="color:#94a3b8;">Recompensas Ativas:</span>
-                                    <strong style="color:#4ade80;">Silhueta + Redução + UV</strong>
+                                    <span style="color:#94a3b8;">Active Rewards:</span>
+                                    <strong style="color:#4ade80;">Silhouette + Reduction + UV</strong>
                                 </div>
                             </div>
                         </div>
@@ -543,12 +528,11 @@
                                 <span style="font-size:1.25rem;" id="side-opt-icon">⚡</span>
                                 <div>
                                     <h3 style="margin:0;font-size:0.98rem;color:#f8fafc;font-weight:700;"
-                                        id="side-opt-title">Otimizado (Low Poly)</h3>
-                                    <span style="font-size:0.76rem;color:#94a3b8;" id="side-opt-subtitle">Topologia
-                                        Simplificada por Reinforcement Learning</span>
+                                        id="side-opt-title">Optimized (Low Poly)</h3>
+                                    <span style="font-size:0.76rem;color:#94a3b8;" id="side-opt-subtitle">Topology Simplified by Reinforcement Learning</span>
                                 </div>
                             </div>
-                            <span class="badge-tag green" id="side-opt-tag">OTIMIZADO</span>
+                            <span class="badge-tag green" id="side-opt-tag">OPTIMIZED</span>
                         </div>
 
                         <!-- Módulo A: Performance RL & Redução Real -->
@@ -556,10 +540,10 @@
                             <div class="panel-section-header">
                                 <div style="display:flex;align-items:center;gap:0.45rem;">
                                     <span style="font-size:0.95rem;">🔄</span>
-                                    <h4 style="margin:0;font-size:0.92rem;color:#f8fafc;font-weight:700;">Desempenho RL
+                                    <h4 style="margin:0;font-size:0.92rem;color:#f8fafc;font-weight:700;">RL Performance
                                     </h4>
                                 </div>
-                                <span class="badge-tag blue">RESULTADOS</span>
+                                <span class="badge-tag blue">RESULTS</span>
                             </div>
 
                             <!-- Métricas Principais RL -->
@@ -568,7 +552,7 @@
                                 <div class="metric-cell"
                                     style="padding:0.6rem 0.5rem;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.06);text-align:center;">
                                     <span class="cell-label"
-                                        style="font-size:0.74rem;color:#94a3b8;display:block;">Redução</span>
+                                        style="font-size:0.74rem;color:#94a3b8;display:block;">Reduction</span>
                                     <strong id="side-face-reduction" class="cell-val text-green"
                                         style="font-size:1.05rem;font-family:'JetBrains Mono',monospace;">--</strong>
                                 </div>
@@ -582,7 +566,7 @@
                                 <div class="metric-cell"
                                     style="padding:0.6rem 0.5rem;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.06);text-align:center;">
                                     <span class="cell-label"
-                                        style="font-size:0.74rem;color:#94a3b8;display:block;">Passos</span>
+                                        style="font-size:0.74rem;color:#94a3b8;display:block;">Steps</span>
                                     <strong id="side-steps" class="cell-val text-white"
                                         style="font-size:1.05rem;font-family:'JetBrains Mono',monospace;">--</strong>
                                 </div>
@@ -592,19 +576,19 @@
                             <div
                                 style="margin-top:0.55rem;padding:0.55rem 0.75rem;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:0.35rem;font-size:0.82rem;">
                                 <div style="display:flex;justify-content:space-between;">
-                                    <span style="color:#94a3b8;" id="side-comp-faces-label">Faces do RL (Antes ➔ Depois):</span>
+                                    <span style="color:#94a3b8;" id="side-comp-faces-label">RL Faces (Before ➔ After):</span>
                                     <span style="font-family:'JetBrains Mono',monospace;"><strong
                                             id="side-comp-faces-before" style="color:#94a3b8;">--</strong> ➔ <strong
                                             id="side-comp-faces-after" style="color:#34d399;">--</strong></span>
                                 </div>
                                 <div id="side-final-faces-row" style="display:none;justify-content:space-between;"
-                                    title="A malha mostrada e analisada pelo DSS: o resultado do RL convertido em quads">
-                                    <span style="color:#94a3b8;">Malha final (quads, a do DSS):</span>
+                                    title="The mesh displayed and analyzed by DSS: the RL result converted to quads">
+                                    <span style="color:#94a3b8;">Final Mesh (Quads, Analyzed by DSS):</span>
                                     <strong id="side-final-faces"
                                         style="color:#34d399;font-family:'JetBrains Mono',monospace;">--</strong>
                                 </div>
                                 <div style="display:flex;justify-content:space-between;">
-                                    <span style="color:#94a3b8;">Eficiência de Aceitação:</span>
+                                    <span style="color:#94a3b8;">Acceptance Rate:</span>
                                     <strong id="side-rl-efficiency"
                                         style="color:#38bdf8;font-family:'JetBrains Mono',monospace;">--%</strong>
                                 </div>
@@ -612,7 +596,7 @@
 
                             <button id="btn-side-report" class="btn btn-outline"
                                 style="width:100%;margin-top:0.65rem;font-size:0.84rem;padding:0.55rem;display:flex;align-items:center;justify-content:center;gap:0.4rem;border-radius:8px;">
-                                <span>📋 Decimation Report & Gráficos</span>
+                                <span>📋 Decimation Report & Charts</span>
                             </button>
                         </div>
 
@@ -621,34 +605,32 @@
                             <div class="panel-section-header">
                                 <div style="display:flex;align-items:center;gap:0.45rem;">
                                     <span style="font-size:0.95rem;">🛡️</span>
-                                    <h4 style="margin:0;font-size:0.92rem;color:#38bdf8;font-weight:700;">Auditoria
-                                        Topológica DSS</h4>
+                                    <h4 style="margin:0;font-size:0.92rem;color:#38bdf8;font-weight:700;">DSS Topology Audit</h4>
                                 </div>
                                 <span id="qa-header-status" class="status-badge online"
-                                    style="font-size:0.72rem;padding:0.18rem 0.5rem;">Pronto</span>
+                                    style="font-size:0.72rem;padding:0.18rem 0.5rem;">Ready</span>
                             </div>
 
                             <div id="qa-summary-box" class="qa-summary-box">
                                 <div style="display:flex;justify-content:space-between;align-items:center;">
                                     <span id="qa-target-title"
-                                        style="font-size:0.84rem;font-weight:700;color:#38bdf8;">Malha Otimizada</span>
+                                        style="font-size:0.84rem;font-weight:700;color:#38bdf8;">Optimized Mesh</span>
                                 </div>
                                 <p id="qa-header-verdict" class="qa-verdict-text"
-                                    style="margin:0.3rem 0 0.5rem 0;font-size:0.82rem;line-height:1.4;">A calcular
-                                    veredito...</p>
+                                    style="margin:0.3rem 0 0.5rem 0;font-size:0.82rem;line-height:1.4;">Computing verdict...</p>
 
                                 <!-- Distribuição de Faces (Quad-Dominance) -->
                                 <div style="margin-bottom:0.6rem;">
                                     <div
                                         style="display:flex;justify-content:space-between;font-size:0.74rem;color:#94a3b8;margin-bottom:0.3rem;">
-                                        <span>Distribuição Topológica</span>
+                                        <span>Topology Distribution</span>
                                         <span id="side-dss-dominance">--</span>
                                     </div>
                                     <div
                                         style="height:7px;width:100%;border-radius:4px;display:flex;overflow:hidden;background:rgba(255,255,255,0.08);">
                                         <div id="side-bar-quads" style="width:0%;background:#10b981;" title="Quads">
                                         </div>
-                                        <div id="side-bar-tris" style="width:0%;background:#f59e0b;" title="Triângulos">
+                                        <div id="side-bar-tris" style="width:0%;background:#f59e0b;" title="Triangles">
                                         </div>
                                         <div id="side-bar-ngons" style="width:0%;background:#ef4444;" title="N-gons">
                                         </div>
@@ -667,8 +649,8 @@
                                 <!-- Métricas gerais do DSS (general_metrics) e verificações com problemas -->
                                 <div
                                     style="display:flex;justify-content:space-between;gap:0.5rem;font-size:0.76rem;color:#94a3b8;margin-bottom:0.45rem;">
-                                    <span>Estanque: <strong id="side-dss-watertight">--</strong></span>
-                                    <span>Forma: <strong id="side-dss-shape" style="color:#e2e8f0;">--</strong></span>
+                                    <span>Watertight: <strong id="side-dss-watertight">--</strong></span>
+                                    <span>Shape: <strong id="side-dss-shape" style="color:#e2e8f0;">--</strong></span>
                                 </div>
                                 <div id="side-dss-found"
                                     style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-bottom:0.2rem;font-size:0.72rem;">
@@ -680,21 +662,20 @@
                                     <div
                                         style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
                                         <span
-                                            style="font-size:0.76rem;font-weight:700;color:#93c5fd;letter-spacing:0.04em;">APLICAR
-                                            MAPA DE TOPOLOGIA AO 3D</span>
+                                            style="font-size:0.76rem;font-weight:700;color:#93c5fd;letter-spacing:0.04em;">APPLY TOPOLOGY MAP IN 3D</span>
                                         <span id="side-dss-map-badge" class="badge-mini"
-                                            style="background:rgba(255,255,255,0.06);color:#94a3b8;border-color:rgba(255,255,255,0.1);font-size:0.72rem;">Desativado</span>
+                                            style="background:rgba(255,255,255,0.06);color:#94a3b8;border-color:rgba(255,255,255,0.1);font-size:0.72rem;">Disabled</span>
                                     </div>
                                     <button type="button" id="side-btn-dss-toggle" class="btn btn-outline btn-sm"
                                         style="width:100%;margin-bottom:0.45rem;font-size:0.84rem;padding:0.5rem;display:flex;align-items:center;justify-content:center;gap:0.4rem;border-radius:8px;transition:all 0.2s ease;">
-                                        <span>🎨 Ativar Mapa de Topologia</span>
+                                        <span>🎨 Enable Topology Map</span>
                                     </button>
                                 </div>
 
                                 <div style="display:flex;flex-direction:column;gap:0.4rem;margin-top:0.6rem;">
                                     <button id="btn-open-dss-modal" class="btn btn-primary"
                                         style="width:100%;font-size:0.85rem;padding:0.55rem;display:flex;align-items:center;justify-content:center;gap:0.45rem;background:linear-gradient(135deg,#0284c7,#2563eb);border-color:#38bdf8;border-radius:8px;">
-                                        <span>🛡️ Abrir Auditoria DSS Completa</span>
+                                        <span>🛡️ Open Full DSS Audit</span>
                                     </button>
                                 </div>
                             </div>
@@ -712,7 +693,7 @@
                                 </div>
                                 <div
                                     style="display:flex;justify-content:space-between;padding:0.45rem 0.7rem;background:rgba(255,255,255,0.02);border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
-                                    <span id="side-low-info-label" style="color:#64748b;">OTIMIZADO (LOW):</span>
+                                    <span id="side-low-info-label" style="color:#64748b;">OPTIMIZED (LOW):</span>
                                     <span id="side-low-info"
                                         style="font-family:'JetBrains Mono',monospace;color:#34d399;">--</span>
                                 </div>
@@ -720,7 +701,7 @@
 
                             <button id="btn-export" class="btn btn-primary"
                                 style="width:100%;margin-top:0.65rem;padding:0.65rem;font-size:0.88rem;display:flex;align-items:center;justify-content:center;gap:0.45rem;border-radius:8px;">
-                                <span>💾 Exportar Low Poly (.obj)</span>
+                                <span>💾 Export Low Poly (.obj)</span>
                             </button>
                         </div>
                     </div>
@@ -735,18 +716,17 @@
                             <div style="display:flex;align-items:center;gap:0.5rem;">
                                 <button type="button" id="btn-dss-back" class="btn btn-outline btn-sm"
                                     style="font-size:0.75rem;padding:0.3rem 0.55rem;border-color:rgba(255,255,255,0.2);"
-                                    title="Voltar ao Estúdio Principal">
-                                    <span>⬅ Voltar</span>
+                                    title="Back to Main Studio">
+                                    <span>⬅ Back</span>
                                 </button>
                                 <div>
-                                    <h3 style="margin:0;font-size:0.86rem;color:#f8fafc;font-weight:700;">Auditoria DSS
+                                    <h3 style="margin:0;font-size:0.86rem;color:#f8fafc;font-weight:700;">DSS Audit
                                     </h3>
-                                    <span id="dss-drawer-target-title" style="font-size:0.67rem;color:#38bdf8;">Malha
-                                        Otimizada Final</span>
+                                    <span id="dss-drawer-target-title" style="font-size:0.67rem;color:#38bdf8;">Final Optimized Mesh</span>
                                 </div>
                             </div>
                             <span id="dss-drawer-status" class="status-badge online"
-                                style="font-size:0.65rem;">Concluído</span>
+                                style="font-size:0.65rem;">Complete</span>
                         </div>
 
                         <!-- Módulo A: Veredito & Mapas DSS no 3D -->
@@ -754,8 +734,7 @@
                             <div
                                 style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
                                 <span
-                                    style="font-size:0.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;">Veredito
-                                    da Malha</span>
+                                    style="font-size:0.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.04em;">Mesh Verdict</span>
                                 <span id="qa-header-duration"
                                     style="font-size:0.66rem;color:#94a3b8;font-family:'JetBrains Mono',monospace;">--</span>
                             </div>
@@ -766,13 +745,12 @@
                             <div
                                 style="display:flex;flex-direction:column;gap:0.3rem;padding-top:0.45rem;border-top:1px solid rgba(255,255,255,0.08);">
                                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                                    <span style="font-size:0.68rem;font-weight:700;color:#38bdf8;">MAPA DE TOPOLOGIA NO VIEWPORT
-                                        3D</span>
-                                    <span id="dss-drawer-map-badge" class="badge-mini" style="font-size:0.65rem;">Desativado</span>
+                                    <span style="font-size:0.68rem;font-weight:700;color:#38bdf8;">TOPOLOGY MAP IN 3D VIEWPORT</span>
+                                    <span id="dss-drawer-map-badge" class="badge-mini" style="font-size:0.65rem;">Disabled</span>
                                 </div>
                                 <button type="button" id="dss-drawer-btn-toggle" class="btn btn-outline btn-sm"
                                     style="width:100%;margin-bottom:0.3rem;font-size:0.74rem;padding:0.38rem;display:flex;align-items:center;justify-content:center;gap:0.35rem;border-radius:6px;transition:all 0.2s ease;">
-                                    <span>🎨 Ativar Mapa de Topologia</span>
+                                    <span>🎨 Enable Topology Map</span>
                                 </button>
                             </div>
                         </div>
@@ -780,15 +758,14 @@
                         <!-- Módulo C: Integridade & Estanquicidade -->
                         <div class="panel-section unified-card">
                             <span
-                                style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#94a3b8;letter-spacing:0.04em;display:block;margin-bottom:0.35rem;">Integridade
-                                & Forma</span>
+                                style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#94a3b8;letter-spacing:0.04em;display:block;margin-bottom:0.35rem;">Integrity & Shape</span>
                             <div class="qa-metric-cards-grid">
                                 <div class="qa-metric-card">
-                                    <span class="qa-mc-label">Estanque (watertight)</span>
+                                    <span class="qa-mc-label">Watertight</span>
                                     <div id="qa-topo-watertight" class="qa-mc-val">--</div>
                                 </div>
                                 <div class="qa-metric-card">
-                                    <span class="qa-mc-label">Forma</span>
+                                    <span class="qa-mc-label">Shape</span>
                                     <div id="qa-topo-shape" class="qa-mc-val">--</div>
                                 </div>
                                 <div class="qa-metric-card">
@@ -796,23 +773,23 @@
                                     <div id="qa-topo-manifold" class="qa-mc-val">--</div>
                                 </div>
                                 <div class="qa-metric-card">
-                                    <span class="qa-mc-label">Arestas Abertas</span>
+                                    <span class="qa-mc-label">Open Edges</span>
                                     <strong id="qa-topo-boundary-edges" class="qa-mc-num">--</strong>
                                 </div>
                                 <div class="qa-metric-card">
-                                    <span class="qa-mc-label">Partes</span>
+                                    <span class="qa-mc-label">Components</span>
                                     <strong id="qa-topo-parts" class="qa-mc-num">--</strong>
                                 </div>
                                 <div class="qa-metric-card">
-                                    <span class="qa-mc-label">Área</span>
+                                    <span class="qa-mc-label">Area</span>
                                     <strong id="qa-topo-area" class="qa-mc-num">--</strong>
                                 </div>
                                 <div class="qa-metric-card">
                                     <span class="qa-mc-label">Volume</span>
                                     <strong id="qa-topo-volume" class="qa-mc-num">--</strong>
                                 </div>
-                                <div class="qa-metric-card" title="100% menos a distância de Chamfer à malha original (em % da diagonal da caixa envolvente): 100% = a forma ficou igual">
-                                    <span class="qa-mc-label">Preservação da silhueta</span>
+                                <div class="qa-metric-card" title="100% minus the Chamfer distance to the original mesh (as a % of the bounding box diagonal): 100% = unchanged shape">
+                                    <span class="qa-mc-label">Silhouette Preservation</span>
                                     <strong id="qa-topo-chamfer" class="qa-mc-num">--</strong>
                                 </div>
                             </div>
@@ -823,8 +800,7 @@
                             <div
                                 style="display:flex;justify-content:space-between;font-size:0.72rem;margin-bottom:0.25rem;">
                                 <span
-                                    style="font-weight:700;text-transform:uppercase;color:#94a3b8;letter-spacing:0.04em;">Distribuição
-                                    de Polígonos</span>
+                                    style="font-weight:700;text-transform:uppercase;color:#94a3b8;letter-spacing:0.04em;">Polygon Distribution</span>
                                 <span id="qa-faces-summary"
                                     style="font-family:'JetBrains Mono',monospace;color:#e2e8f0;">--</span>
                             </div>
@@ -848,8 +824,7 @@
                             <div
                                 style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
                                 <span
-                                    style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:#38bdf8;letter-spacing:0.04em;">Verificações
-                                    (clica numa para a ver sozinha no 3D)</span>
+                                    style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:#38bdf8;letter-spacing:0.04em;">Checks (click to isolate in 3D)</span>
                             </div>
                             <div id="qa-checks-list" class="qa-checks-list"></div>
                         </div>
@@ -857,28 +832,26 @@
                         <!-- Módulo F: Qualidade Angular & Histograma de Valência -->
                         <div class="panel-section unified-card">
                             <span
-                                style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#94a3b8;letter-spacing:0.04em;display:block;margin-bottom:0.35rem;">Qualidade
-                                Angular (Graus)</span>
+                                style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#94a3b8;letter-spacing:0.04em;display:block;margin-bottom:0.35rem;">Angle Quality (Degrees)</span>
                             <div class="qa-angles-grid">
-                                <div class="qa-angle-item"><span class="qa-ai-label">Mín:</span><strong
+                                <div class="qa-angle-item"><span class="qa-ai-label">Min:</span><strong
                                         id="qa-angle-min">--</strong></div>
-                                <div class="qa-angle-item"><span class="qa-ai-label">Méd:</span><strong
+                                <div class="qa-angle-item"><span class="qa-ai-label">Mean:</span><strong
                                         id="qa-angle-mean">--</strong></div>
-                                <div class="qa-angle-item"><span class="qa-ai-label">Máx:</span><strong
+                                <div class="qa-angle-item"><span class="qa-ai-label">Max:</span><strong
                                         id="qa-angle-max">--</strong></div>
                             </div>
 
                             <div style="margin-top:0.6rem;">
                                 <span
-                                    style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#94a3b8;letter-spacing:0.04em;display:block;margin-bottom:0.35rem;">Histograma
-                                    de Valência por Vértice</span>
+                                    style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#94a3b8;letter-spacing:0.04em;display:block;margin-bottom:0.35rem;">Vertex Valence Histogram</span>
                                 <div id="qa-valence-histogram" class="qa-histogram-container" style="height:65px;">
                                 </div>
                             </div>
 
                             <div style="margin-top:0.6rem;font-size:0.72rem;color:#cbd5e1;display:grid;gap:0.25rem;">
-                                <div><span style="color:#94a3b8;">Polos:</span> <strong id="qa-poles-summary">--</strong></div>
-                                <div><span style="color:#94a3b8;">Proporção dos quads:</span> <strong id="qa-aspect-summary">--</strong></div>
+                                <div><span style="color:#94a3b8;">Poles:</span> <strong id="qa-poles-summary">--</strong></div>
+                                <div><span style="color:#94a3b8;">Quad Aspect Ratio:</span> <strong id="qa-aspect-summary">--</strong></div>
                             </div>
                         </div>
 
@@ -886,7 +859,7 @@
                         <div class="panel-section unified-card" style="margin-bottom:0;">
                             <span
                                 style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#94a3b8;letter-spacing:0.04em;display:block;margin-bottom:0.3rem;">⚠️
-                                Limitações & Avisos do Pipeline</span>
+                                Pipeline Limitations & Warnings</span>
                             <ul id="qa-limitations-list" class="qa-bullet-list"
                                 style="margin:0;padding-left:1.1rem;font-size:0.74rem;color:#94a3b8;line-height:1.45;">
                             </ul>
@@ -907,44 +880,37 @@
                     style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.8rem; margin-bottom: 1rem;">
                     <div style="display: flex; align-items: center; gap: 0.5rem;">
                         <span style="font-size: 1.4rem;">🧠</span>
-                        <h2 style="font-size: 1.05rem; margin: 0; color: #f8fafc;">Como Funciona o GNN Explainer?</h2>
+                        <h2 style="font-size: 1.05rem; margin: 0; color: #f8fafc;">How Does the GNN Explainer Work?</h2>
                     </div>
                     <button type="button" id="btn-close-gnn-explainer" class="btn-icon-sidebar"
-                        style="font-size: 1.1rem; width: 30px; height: 30px;" title="Fechar">✕</button>
+                        style="font-size: 1.1rem; width: 30px; height: 30px;" title="Close">✕</button>
                 </div>
 
                 <p style="font-size: 0.84rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 1rem;">
-                    A rede neuronal de grafos (<strong>Equivariant Graph Neural Network - EGNN</strong>) avalia a
-                    geometria 3D da malha antes do Reinforcement Learning iniciar.
+                    The graph neural network (<strong>Equivariant Graph Neural Network - EGNN</strong>) evaluates the mesh geometry before reinforcement learning starts.
                 </p>
 
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.8rem;">
                     <div
                         style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); padding: 0.7rem; border-radius: 8px;">
-                        <strong style="color: #38bdf8; display: block; margin-bottom: 0.2rem;">1. Deteção de Vértices
-                            Críticos</strong>
-                        <span style="color: #94a3b8;">Identifica vértices em arestas vivas, contornos e áreas de alta
-                            curvatura que definem a silhueta visual do objeto.</span>
+                        <strong style="color: #38bdf8; display: block; margin-bottom: 0.2rem;">1. Critical Vertex Detection</strong>
+                        <span style="color: #94a3b8;">Identifies vertices on sharp edges, boundaries, and high-curvature regions that define the object silhouette.</span>
                     </div>
                     <div
                         style="background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.25); padding: 0.7rem; border-radius: 8px;">
-                        <strong style="color: #c084fc; display: block; margin-bottom: 0.2rem;">2. Mapa Térmico
-                            (Heatmap)</strong>
-                        <span style="color: #94a3b8;">Atribui um score contínuo de importância de 0 (área plana
-                            dispensável) a 1 (característica anatómica/mecânica indispensável).</span>
+                        <strong style="color: #c084fc; display: block; margin-bottom: 0.2rem;">2. Saliency Heatmap</strong>
+                        <span style="color: #94a3b8;">Assigns a continuous importance score from 0 (noncritical planar region) to 1 (essential anatomical or mechanical feature).</span>
                     </div>
                     <div
                         style="background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.25); padding: 0.7rem; border-radius: 8px;">
-                        <strong style="color: #4ade80; display: block; margin-bottom: 0.2rem;">3. Análise de
-                            Interpretabilidade</strong>
-                        <span style="color: #94a3b8;">Permite inspecionar a relevância estrutural predita para cada
-                            região da malha 3D antes ou em paralelo ao processo de decimação.</span>
+                        <strong style="color: #4ade80; display: block; margin-bottom: 0.2rem;">3. Interpretability Analysis</strong>
+                        <span style="color: #94a3b8;">Inspect the predicted structural importance of each mesh region before or during decimation.</span>
                     </div>
                 </div>
 
                 <button type="button" id="btn-ok-gnn-explainer" class="btn btn-primary"
                     style="width: 100%; margin-top: 1.2rem; padding: 0.6rem; font-size: 0.85rem;">
-                    Entendido
+                    Got It
                 </button>
             </div>
         </div>

@@ -53,7 +53,8 @@ window.APP_CONFIG_READY = (async function () {
                     parsed = parseEnv(text);
                 }
 
-                if (parsed.API_URL) window.APP_CONFIG.API_URL = parsed.API_URL;
+                const apiUrl = parsed.API_URL || parsed.API_BASE_URL;
+                if (apiUrl) window.APP_CONFIG.API_URL = apiUrl;
                 if (parsed.API_KEY) window.APP_CONFIG.API_KEY = parsed.API_KEY;
 
                 if (window.APP_CONFIG.API_URL && window.APP_CONFIG.API_KEY) {
@@ -65,17 +66,17 @@ window.APP_CONFIG_READY = (async function () {
 
     // Se faltar API_URL, API_KEY ou o ficheiro não existir, mostra o popup de erro
     const errors = [];
-    if (!window.APP_CONFIG.API_URL) errors.push("API_URL não configurada");
-    if (!window.APP_CONFIG.API_KEY) errors.push("API_KEY não configurada");
+    if (!window.APP_CONFIG.API_URL) errors.push("API_URL is not configured");
+    if (!window.APP_CONFIG.API_KEY) errors.push("API_KEY is not configured");
 
     if (errors.length > 0) {
         const trigger = () => {
             if (window.ErrorModal?.show) {
                 window.ErrorModal.show({
-                    title: "Erro de Configuração",
-                    message: "Não foram encontradas as credenciais necessárias no ficheiro de configuração:",
+                    title: "Configuration Error",
+                    message: "The required credentials were not found in the configuration file:",
                     errors: errors,
-                    buttonText: "Fechar"
+                    buttonText: "Close"
                 });
             } else {
                 setTimeout(trigger, 50);
